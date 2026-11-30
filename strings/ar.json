@@ -366,6 +366,8 @@
     "funnelRate": "نسبة الحجز",
     "funnelTopSources": "أهم المصادر",
     "funnelNoData": "لا يوجد عملاء محتملون في آخر 30 يومًا",
+    "funnelDirectBookings": "حجوزات مباشرة (Cal.com)",
+    "funnelChats": "رسائل دردشة الموقع",
     "funnelBookedLabel": "محجوز",
     "highValueLeads": "عملاء محتملون ذوو قيمة عالية"
   },
