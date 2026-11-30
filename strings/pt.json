@@ -366,6 +366,8 @@
     "funnelRate": "Taxa de marcação",
     "funnelTopSources": "Principais origens",
     "funnelNoData": "Sem leads nos últimos 30 dias",
+    "funnelDirectBookings": "Marcações diretas (Cal.com)",
+    "funnelChats": "Mensagens do chat do site",
     "funnelBookedLabel": "Marcadas",
     "highValueLeads": "Leads de alto valor"
   },

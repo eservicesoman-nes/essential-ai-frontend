@@ -438,6 +438,21 @@ async function showCEODashboard(){
   const isCalled=l=>{const st=(l.status||'').toLowerCase();return st==='booked'||st.startsWith('called')||st==='calling'||st==='no_answer';};
   const fLeads=f30.length,fCalled=f30.filter(isCalled).length,fBooked=f30.filter(isBooked).length;
   const fRate=fLeads?Math.round(fBooked/fLeads*100):0;
+  // NES-only extras (30 Nov 2026): direct Cal.com bookings (n8n Cal.com Booking Log) and website chats (website_widget_usage). Clients keep the current funnel.
+  const NES_CLIENT_ID='a26e2337-0772-421b-9c11-e507049fd7bc';
+  const showNesExtra=userRole==='nesadmin'||userClientId===NES_CLIENT_ID;
+  let fDirect=null,fChats=null;
+  if(showNesExtra){
+    try{
+      const since30d=since30.split('T')[0];
+      const[bk,wu]=await Promise.all([
+        sb.from('bookings').select('id',{count:'exact',head:true}).eq('client_id',NES_CLIENT_ID).eq('booked_via','direct').eq('status','booked').gte('created_at',since30),
+        sb.from('website_widget_usage').select('messages_used').eq('client_id',NES_CLIENT_ID).gte('date',since30d)
+      ]);
+      if(!bk.error&&typeof bk.count==='number')fDirect=bk.count;
+      if(!wu.error&&Array.isArray(wu.data))fChats=wu.data.reduce((n,r)=>n+(Number(r.messages_used)||0),0);
+    }catch(e){}
+  }
   const srcMap={};
   f30.forEach(l=>{const k=(l.utm_source||l.source||'direct').toString().slice(0,40);const o=srcMap[k]||(srcMap[k]={n:0,b:0});o.n++;if(isBooked(l))o.b++;});
   const srcRows=Object.entries(srcMap).sort((x,y)=>y[1].n-x[1].n).slice(0,5).map(([k,o])=>`
@@ -557,6 +572,10 @@ async function showCEODashboard(){
             <div><div style="font-size:1.05rem;font-weight:700;color:#3fb950;">${fBooked}</div><div style="font-size:.6rem;color:var(--muted);">${t('ceoDashboardSection.funnelBookedLabel')}</div></div>
             <div><div style="font-size:1.05rem;font-weight:700;color:#d29922;">${fRate}%</div><div style="font-size:.6rem;color:var(--muted);">${t('ceoDashboardSection.funnelRate')}</div></div>
           </div>
+          ${showNesExtra?`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;text-align:center;border-top:1px solid var(--border);padding-top:6px;">
+            <div><div style="font-size:1.05rem;font-weight:700;color:#3fb950;">${fDirect===null?'—':fDirect}</div><div style="font-size:.6rem;color:var(--muted);">${t('ceoDashboardSection.funnelDirectBookings')}</div></div>
+            <div><div style="font-size:1.05rem;font-weight:700;color:var(--nes-blue);">${fChats===null?'—':fChats}</div><div style="font-size:.6rem;color:var(--muted);">${t('ceoDashboardSection.funnelChats')}</div></div>
+          </div>`:''}
           <div style="font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-family:var(--mono);margin-bottom:3px;">${t('ceoDashboardSection.funnelTopSources')}</div>
           ${srcRows||`<div style="color:var(--muted);font-family:var(--mono);font-size:.72rem;">${t('ceoDashboardSection.funnelNoData')}</div>`}
         </div>`:''}

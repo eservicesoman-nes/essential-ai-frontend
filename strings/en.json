@@ -379,6 +379,8 @@
     "funnelRate": "Booked rate",
     "funnelTopSources": "Top sources",
     "funnelNoData": "No leads in the last 30 days",
+    "funnelDirectBookings": "Direct bookings (Cal.com)",
+    "funnelChats": "Website chat messages",
     "funnelBookedLabel": "Booked",
     "highValueLeads": "High value leads"
   },
