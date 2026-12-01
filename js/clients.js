@@ -370,15 +370,18 @@ function renderClientDetail(c,colors,textColors,idx){
           </div>
           <button class="form-submit" style="margin-top:10px;" onclick="saveClientVoiceConfig('${c.id}')"><i class="ti ti-device-floppy"></i> Save Voice &amp; Region Settings</button>
 
-          <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin:20px 0 8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-brand-whatsapp" style="margin-inline-end:5px;"></i>WHATSAPP LEAD ALERTS — sent from the NES number with an approved template; email alerts continue regardless</div>
+          <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin:20px 0 8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-brand-whatsapp" style="margin-inline-end:5px;"></i>LEAD ALERTS — email and WhatsApp switch on/off separately; WhatsApp is sent from the NES number with an approved template</div>
           <div class="cred-field">
             <div class="cf-lbl">Alert numbers (international format, comma-separated, plan limit applies)</div>
             <input class="cf-input" type="text" id="waAlertNumbers" maxlength="200" value="${esc(c.whatsapp_alert_number||'')}" placeholder="+96891234567, +96899876543">
           </div>
           <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.75rem;color:var(--text);">
-            <input type="checkbox" id="waAlertLive" ${c.lead_alert_live?'checked':''}> Lead alerts live (email + WhatsApp) — NES admin only
+            <input type="checkbox" id="emailAlertLive" ${c.lead_alert_live?'checked':''}> Email lead alerts ON (to the lead notification email) — NES admin only
           </label>
-          <button class="form-submit" style="margin-top:10px;" onclick="saveClientWhatsAppAlerts('${c.id}')"><i class="ti ti-device-floppy"></i> Save WhatsApp Alerts</button>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:.75rem;color:var(--text);">
+            <input type="checkbox" id="waAlertLive" ${c.whatsapp_alert_live?'checked':''}> WhatsApp lead alerts ON (needs a number above and the WhatsApp Alerts module) — NES admin only
+          </label>
+          <button class="form-submit" style="margin-top:10px;" onclick="saveClientWhatsAppAlerts('${c.id}')"><i class="ti ti-device-floppy"></i> Save Lead Alerts</button>
         </div>
 
         <div id="cm-billing" style="display:none;">
@@ -617,18 +620,23 @@ async function saveClientAgents(id){
 
 async function saveClientWhatsAppAlerts(id){
   const nums=(document.getElementById('waAlertNumbers')||{}).value||'';
+  const emailEl=document.getElementById('emailAlertLive');
   const liveEl=document.getElementById('waAlertLive');
+  const isAdmin=userRole==='nesadmin';
   const btn=event&&event.target&&event.target.closest?event.target.closest('button'):null;
   if(btn)btn.disabled=true;
   try{
-    const {data,error}=await sb.rpc('set_client_whatsapp_alerts',{p_client_id:id,p_numbers:nums.trim(),p_live:(userRole==='nesadmin'&&liveEl)?liveEl.checked:null});
+    const {data,error}=await sb.rpc('set_client_lead_alerts',{p_client_id:id,p_numbers:nums.trim(),
+      p_email_live:(isAdmin&&emailEl)?emailEl.checked:null,
+      p_whatsapp_live:(isAdmin&&liveEl)?liveEl.checked:null});
     if(error){
       const m=String(error.message||'');
       if(m.startsWith('too_many_numbers'))throw new Error('This plan allows '+(m.split(':')[1]||'0')+' WhatsApp alert number(s).');
       if(m==='bad_numbers')throw new Error('Use international format, e.g. +96891234567, separated by commas.');
+      if(m==='no_numbers')throw new Error('Add at least one WhatsApp number before switching WhatsApp alerts on.');
       throw new Error(m||'Save failed');
     }
-    showToast('WhatsApp alert settings saved');
+    showToast('Lead alert settings saved');
     await selectClientDB(id);
     await loadClientsFromDB();
   }catch(e){alert('Error: '+e.message);}
