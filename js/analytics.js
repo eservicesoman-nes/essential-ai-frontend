@@ -279,9 +279,14 @@ async function loadAnalytics(days){
       <div id="fleetUsageRanking" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;">
         <div style="color:var(--muted);font-family:var(--mono);font-size:.75rem;">Loading usage ranking...</div>
       </div>
+      <div class="an-sec"><i class="ti ti-brand-whatsapp"></i>WhatsApp Lead Alerts — This Month</div>
+      <div id="waAlertUsageAll" style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;">
+        <div style="color:var(--muted);font-family:var(--mono);font-size:.75rem;">Loading WhatsApp alert usage...</div>
+      </div>
     `;
 
     loadFleetUsageRanking();
+    loadWhatsAppAlertUsageAll();
   }catch(e){
     if(el) el.innerHTML = `<div style="color:var(--red);font-family:var(--mono);font-size:.75rem;padding:20px;">Error loading analytics: ${e.message}</div>`;
   }
@@ -317,4 +322,35 @@ async function loadFleetUsageRanking(){
   }catch(e){
     el.innerHTML='<div style="color:var(--muted);font-family:var(--mono);font-size:.75rem;">Could not load usage ranking.</div>';
   }
+}
+
+// WhatsApp lead alerts per client this month (NES admin only; one RPC, no per-client calls)
+async function loadWhatsAppAlertUsageAll(){
+  const el=document.getElementById('waAlertUsageAll');
+  if(!el)return;
+  const msg=m=>`<div style="color:var(--muted);font-family:var(--mono);font-size:.75rem;">${m}</div>`;
+  try{
+    const {data,error}=await sb.rpc('whatsapp_alert_usage_all');
+    if(error){el.innerHTML=msg('Could not load WhatsApp alert usage.');return;}
+    const rows=data||[];
+    if(!rows.length){el.innerHTML=msg('No clients have WhatsApp alerts yet.');return;}
+    el.innerHTML=rows.map(r=>{
+      const lim=Number(r.monthly_limit)||0, used=Number(r.used)||0, pack=Number(r.pack_balance)||0;
+      const left=Math.max(lim-used,0)+pack;
+      const state=!r.wa_live?['OFF','var(--muted)']:left<=0?['PAUSED — email only','#f85149']:Number(r.warned_level)>=80?['80%+ used','#d29922']:['OK','#3fb950'];
+      return `<div style="padding:8px 0;border-bottom:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="font-size:.8rem;font-weight:700;">${esc(r.client_name||'')} <span style="font-size:.65rem;color:var(--muted);font-weight:400;text-transform:capitalize;">· ${esc(r.plan||'')}</span></div>
+          <div style="font-size:.7rem;font-weight:700;color:${state[1]};">${state[0]}</div>
+        </div>
+        <div style="display:flex;gap:14px;font-size:.65rem;color:var(--muted);font-family:var(--mono);flex-wrap:wrap;margin-top:4px;">
+          <span>Monthly: ${used}/${lim}${Number(r.monthly_addon)>0?` (incl. add-on ${Number(r.monthly_addon)})`:''}</span>
+          <span>Pack: ${pack} left · ${Number(r.pack_used)||0} used</span>
+          <span>Numbers: ${Number(r.numbers)||0}</span>
+          <span>Skipped (cap): ${Number(r.skipped_cap)||0}</span>
+          <span>Last sent: ${r.last_sent?new Date(r.last_sent).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}):'—'}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){el.innerHTML=msg('Could not load WhatsApp alert usage.');}
 }

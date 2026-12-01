@@ -431,6 +431,53 @@ async function buyAdamTopup(minutes,price,label){
   }
 }
 
+// WhatsApp lead alert packs (1 Dec 2026): one-off, never expire, used after the monthly allowance.
+// Backend credits via credit_whatsapp_alert_pack (services/topupPacks.js type 'whatsapp_alerts').
+function openWaAlertTopupModal(){
+  const packs=packsFor('whatsapp_alerts','n');
+  const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
+    <div><div style="font-weight:700;font-size:.85rem;">${pk.label}</div><div style="font-size:.75rem;color:var(--muted);">${pk.n} ${t('topup.waAlerts')} · ${t('topup.neverExpire')}</div><div style="font-size:.7rem;color:var(--muted);">OMR ${pk.p} + 5% VAT = OMR ${(pk.p*1.05).toFixed(3)}</div></div>
+    <button class="act-btn" onclick="buyWaAlertTopup(${pk.n},${pk.p})">${t('topup.buyNow')}</button>
+    <button class="act-btn" style="margin-inline-start:6px;background:#003087;" onclick="payWithPayPal(${pk.p},'WhatsApp Alerts ${pk.n}',{type:'whatsapp_alerts',alerts:${pk.n}})">PayPal</button>
+  </div>`).join('');
+  const html=`<div style="padding:4px 0;">
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:14px;">${t('topup.waIntro')}</p>
+    ${packsHtml||packsUnavailableHtml()}
+    <p style="color:var(--muted);font-size:.75rem;margin-top:10px;">${t('topup.payNoteWa')}</p>
+  </div>`;
+  showModal(t('topup.waTitle'),html);
+}
+
+async function buyWaAlertTopup(alerts,price){
+  const btn=event.target;
+  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  const vatAmount=Math.round(price*0.05*100)/100;
+  const totalAmount=Math.round((price+vatAmount)*100)/100;
+  try{
+    const res=await fetch(API_URL+'/api/thawani/create-session',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},
+      body:JSON.stringify({
+        amount:totalAmount,
+        clientName:document.getElementById('userEmail')?.textContent||'Client',
+        clientId:userClientId,
+        description:`WhatsApp Alerts ${alerts}`,
+        metadata:{type:'whatsapp_alerts',alerts,clientId:userClientId}
+      })
+    });
+    const data=await res.json();
+    if(data.checkout_url){
+      window.location.href=data.checkout_url;
+    } else {
+      alert(t('popup.paymentError')+': '+(data.error||t('popup.unknownError')));
+      btn.disabled=false;btn.textContent=t('topup.buyNow');
+    }
+  }catch(e){
+    alert(t('popup.connectionError'));
+    btn.disabled=false;btn.textContent=t('topup.buyNow');
+  }
+}
+
 function openBriefcaseTopupModal(){
   const packs=packsFor('storage_gb','gb');
   const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
