@@ -560,7 +560,8 @@
     "imageTrial": "Image gen (daily free)",
     "briefcaseStorage": "Briefcase storage",
     "imageGen": "Image gen",
-    "whatsappAlerts": "WhatsApp lead alerts"
+    "whatsappAlerts": "WhatsApp lead alerts",
+    "whatsappAlertPack": "Extra WhatsApp alerts (pack balance)"
   },
   "weather": {
     "humidity": "Humidity",

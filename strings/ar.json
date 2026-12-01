@@ -547,7 +547,8 @@
     "imageTrial": "توليد الصور (مجاني يومياً)",
     "briefcaseStorage": "مساحة الحقيبة",
     "imageGen": "توليد الصور",
-    "whatsappAlerts": "تنبيهات واتساب للعملاء المحتملين"
+    "whatsappAlerts": "تنبيهات واتساب للعملاء المحتملين",
+    "whatsappAlertPack": "تنبيهات واتساب إضافية (رصيد الباقة)"
   },
   "weather": {
     "humidity": "الرطوبة",
