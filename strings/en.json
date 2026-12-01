@@ -559,7 +559,8 @@
     "chatMessages": "Ask NES AI messages",
     "imageTrial": "Image gen (daily free)",
     "briefcaseStorage": "Briefcase storage",
-    "imageGen": "Image gen"
+    "imageGen": "Image gen",
+    "whatsappAlerts": "WhatsApp lead alerts"
   },
   "weather": {
     "humidity": "Humidity",

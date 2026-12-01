@@ -369,6 +369,16 @@ function renderClientDetail(c,colors,textColors,idx){
             <textarea class="cf-input" rows="2" placeholder="Comma-separated industries..." data-voicefield="industries_served" style="resize:vertical;">${esc(c.industries_served||'')}</textarea>
           </div>
           <button class="form-submit" style="margin-top:10px;" onclick="saveClientVoiceConfig('${c.id}')"><i class="ti ti-device-floppy"></i> Save Voice &amp; Region Settings</button>
+
+          <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin:20px 0 8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-brand-whatsapp" style="margin-inline-end:5px;"></i>WHATSAPP LEAD ALERTS — sent from the NES number with an approved template; email alerts continue regardless</div>
+          <div class="cred-field">
+            <div class="cf-lbl">Alert numbers (international format, comma-separated, plan limit applies)</div>
+            <input class="cf-input" type="text" id="waAlertNumbers" maxlength="200" value="${esc(c.whatsapp_alert_number||'')}" placeholder="+96891234567, +96899876543">
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.75rem;color:var(--text);">
+            <input type="checkbox" id="waAlertLive" ${c.lead_alert_live?'checked':''}> Lead alerts live (email + WhatsApp) — NES admin only
+          </label>
+          <button class="form-submit" style="margin-top:10px;" onclick="saveClientWhatsAppAlerts('${c.id}')"><i class="ti ti-device-floppy"></i> Save WhatsApp Alerts</button>
         </div>
 
         <div id="cm-billing" style="display:none;">
@@ -603,6 +613,26 @@ async function saveClientAgents(id){
     await loadClientsFromDB();
   }catch(e){alert('Error: '+e.message);}
   finally{if(btn){btn.disabled=false;btn.innerHTML='<i class="ti ti-device-floppy"></i> Save Agent Settings';}}
+}
+
+async function saveClientWhatsAppAlerts(id){
+  const nums=(document.getElementById('waAlertNumbers')||{}).value||'';
+  const liveEl=document.getElementById('waAlertLive');
+  const btn=event&&event.target&&event.target.closest?event.target.closest('button'):null;
+  if(btn)btn.disabled=true;
+  try{
+    const {data,error}=await sb.rpc('set_client_whatsapp_alerts',{p_client_id:id,p_numbers:nums.trim(),p_live:(userRole==='nesadmin'&&liveEl)?liveEl.checked:null});
+    if(error){
+      const m=String(error.message||'');
+      if(m.startsWith('too_many_numbers'))throw new Error('This plan allows '+(m.split(':')[1]||'0')+' WhatsApp alert number(s).');
+      if(m==='bad_numbers')throw new Error('Use international format, e.g. +96891234567, separated by commas.');
+      throw new Error(m||'Save failed');
+    }
+    showToast('WhatsApp alert settings saved');
+    await selectClientDB(id);
+    await loadClientsFromDB();
+  }catch(e){alert('Error: '+e.message);}
+  finally{if(btn)btn.disabled=false;}
 }
 
 async function saveClientVoiceConfig(id){
