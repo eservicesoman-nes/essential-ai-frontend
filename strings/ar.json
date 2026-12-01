@@ -546,7 +546,8 @@
     "chatMessages": "رسائل Ask NES AI",
     "imageTrial": "توليد الصور (مجاني يومياً)",
     "briefcaseStorage": "مساحة الحقيبة",
-    "imageGen": "توليد الصور"
+    "imageGen": "توليد الصور",
+    "whatsappAlerts": "تنبيهات واتساب للعملاء المحتملين"
   },
   "weather": {
     "humidity": "الرطوبة",

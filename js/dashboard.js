@@ -855,6 +855,13 @@ async function loadUsageSummary(){
       }
     }
     if(u.storage)rows.push(bar(t('usage.briefcaseStorage'),u.storage.usedBytes,u.storage.quotaBytes,'GB'));
+    // WhatsApp lead alerts this month (1 Dec 2026): shown only when the client's plan/top-up gives an allowance
+    try{
+      if(typeof userClientId!=='undefined'&&userClientId){
+        const {data:wa,error:waErr}=await sb.rpc('whatsapp_alert_usage',{p_client_id:userClientId});
+        if(!waErr&&wa&&Number(wa.limit)>0)rows.push(bar(t('usage.whatsappAlerts'),Number(wa.used)||0,Number(wa.limit)));
+      }
+    }catch(e){}
     const el=document.getElementById('usageSummaryContent');
     if(el)el.innerHTML=rows.length?rows.join(''):'<div style="color:var(--muted);font-family:var(--mono);font-size:.7rem;">'+t('empty.noUsageData')+'</div>';
   }catch(e){
