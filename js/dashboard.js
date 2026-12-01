@@ -861,6 +861,15 @@ async function loadUsageSummary(){
         const {data:wa,error:waErr}=await sb.rpc('whatsapp_alert_usage',{p_client_id:userClientId});
         if(!waErr&&wa&&Number(wa.limit)>0)rows.push(bar(t('usage.whatsappAlerts'),Number(wa.used)||0,Number(wa.limit)));
         // One-off packs (never expire) are used only after the monthly allowance runs out
+        // 80% / 100% warning (email continues when WhatsApp alerts are used up)
+        if(!waErr&&wa&&(Number(wa.limit)>0||Number(wa.pack_balance)>0||Number(wa.pack_used_this_month)>0)){
+          const waLeft=Math.max(Number(wa.limit)-Number(wa.used),0)+(Number(wa.pack_balance)||0);
+          const waCap=Number(wa.limit)+(Number(wa.pack_balance)||0)+(Number(wa.pack_used_this_month)||0);
+          if(waCap>0&&(waLeft<=0||waLeft<=Math.ceil(waCap*0.2))){
+            const out=waLeft<=0;
+            rows.push(`<div style="font-size:.7rem;color:${out?'#f85149':'#d29922'};margin-top:2px;">${t(out?'usage.whatsappAlertsOut':'usage.whatsappAlertsLow').replace('{n}',waLeft)} <a href="#" onclick="event.preventDefault();openWaAlertTopupModal();" style="color:var(--nes-blue);">${t('nav.waAlertTopup')}</a></div>`);
+          }
+        }
         if(!waErr&&wa&&Number(wa.pack_balance)>0)rows.push(`<div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:.72rem;color:var(--text);">${t('usage.whatsappAlertPack')}</span><span style="font-size:.7rem;color:var(--muted);">${Number(wa.pack_balance)}</span></div>`);
       }
     }catch(e){}

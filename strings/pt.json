@@ -42,7 +42,8 @@
     "dailyMessages": "Mensagens diárias",
     "payg": "Pré-pago",
     "live": "Ao vivo",
-    "myDashboard": "O Meu Painel"
+    "myDashboard": "O Meu Painel",
+    "waAlertTopup": "Recarga Alertas WhatsApp"
   },
   "common": {
     "save": "Guardar",
@@ -548,7 +549,9 @@
     "briefcaseStorage": "Armazenamento da Pasta",
     "imageGen": "Geração de imagens",
     "whatsappAlerts": "Alertas de contactos por WhatsApp",
-    "whatsappAlertPack": "Alertas WhatsApp extra (saldo do pacote)"
+    "whatsappAlertPack": "Alertas WhatsApp extra (saldo do pacote)",
+    "whatsappAlertsLow": "Alertas WhatsApp a acabar: restam {n}.",
+    "whatsappAlertsOut": "Alertas WhatsApp esgotados — os novos contactos continuam a chegar por email."
   },
   "weather": {
     "humidity": "Humidade",
@@ -640,7 +643,11 @@
     "topUpBelow": "Compre um pacote abaixo para continuar a gerar imagens.",
     "freeImagesLeft": "imagens grátis restantes hoje",
     "and": "e",
-    "creditsInBalance": "créditos no seu saldo"
+    "creditsInBalance": "créditos no seu saldo",
+    "waTitle": "Recarga de Alertas WhatsApp",
+    "waAlerts": "alertas",
+    "waIntro": "Adicione alertas WhatsApp de contactos quando o limite mensal estiver a acabar. Os alertas do pacote são usados depois do limite mensal e não expiram. Os alertas por email continuam sempre.",
+    "payNoteWa": "Pagamentos processados com segurança via Thawani ou PayPal. Os alertas são adicionados automaticamente após o pagamento."
   },
   "dept": {
     "Management": "Gestão",

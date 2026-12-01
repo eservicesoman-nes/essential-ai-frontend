@@ -42,7 +42,8 @@
     "dailyMessages": "Daily messages",
     "payg": "PAYG",
     "live": "Live",
-    "myDashboard": "My Dashboard"
+    "myDashboard": "My Dashboard",
+    "waAlertTopup": "WhatsApp Alerts Top-up"
   },
   "common": {
     "save": "Save",
@@ -561,7 +562,9 @@
     "briefcaseStorage": "Briefcase storage",
     "imageGen": "Image gen",
     "whatsappAlerts": "WhatsApp lead alerts",
-    "whatsappAlertPack": "Extra WhatsApp alerts (pack balance)"
+    "whatsappAlertPack": "Extra WhatsApp alerts (pack balance)",
+    "whatsappAlertsLow": "WhatsApp alerts running low: {n} left.",
+    "whatsappAlertsOut": "WhatsApp alerts used up — new leads still arrive by email."
   },
   "weather": {
     "humidity": "Humidity",
@@ -653,7 +656,11 @@
     "topUpBelow": "Top up with a credit pack below to keep generating images.",
     "freeImagesLeft": "free images left today",
     "and": "and",
-    "creditsInBalance": "credits in your balance"
+    "creditsInBalance": "credits in your balance",
+    "waTitle": "WhatsApp Alerts Top-up",
+    "waAlerts": "alerts",
+    "waIntro": "Add WhatsApp lead alerts when your monthly allowance runs low. Pack alerts are used after your monthly allowance and never expire. Email lead alerts always continue.",
+    "payNoteWa": "Payments processed securely via Thawani or PayPal. Alerts are added to your account automatically after payment."
   },
   "dept": {
     "Management": "Management",
