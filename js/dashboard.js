@@ -860,6 +860,8 @@ async function loadUsageSummary(){
       if(typeof userClientId!=='undefined'&&userClientId){
         const {data:wa,error:waErr}=await sb.rpc('whatsapp_alert_usage',{p_client_id:userClientId});
         if(!waErr&&wa&&Number(wa.limit)>0)rows.push(bar(t('usage.whatsappAlerts'),Number(wa.used)||0,Number(wa.limit)));
+        // One-off packs (never expire) are used only after the monthly allowance runs out
+        if(!waErr&&wa&&Number(wa.pack_balance)>0)rows.push(`<div style="display:flex;align-items:center;justify-content:space-between;"><span style="font-size:.72rem;color:var(--text);">${t('usage.whatsappAlertPack')}</span><span style="font-size:.7rem;color:var(--muted);">${Number(wa.pack_balance)}</span></div>`);
       }
     }catch(e){}
     const el=document.getElementById('usageSummaryContent');

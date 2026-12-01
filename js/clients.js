@@ -382,6 +382,19 @@ function renderClientDetail(c,colors,textColors,idx){
             <input type="checkbox" id="waAlertLive" ${c.whatsapp_alert_live?'checked':''}> WhatsApp lead alerts ON (needs a number above and the WhatsApp Alerts module) — NES admin only
           </label>
           <button class="form-submit" style="margin-top:10px;" onclick="saveClientWhatsAppAlerts('${c.id}')"><i class="ti ti-device-floppy"></i> Save Lead Alerts</button>
+
+          <div class="cred-field" style="margin-top:14px;">
+            <div class="cf-lbl">Paid WhatsApp alerts — apply AFTER payment is received (monthly add-on: ${Number(c.whatsapp_alerts_topup)||0}/month · pack balance: ${Number(c.whatsapp_alert_pack_balance)||0}, never expires)</div>
+            <select class="cf-input" id="waGrantKey">
+              <option value="wa_addon_150">Monthly add-on: +150 alerts/month — OMR 4/month</option>
+              <option value="wa_pack_200">Pack: 200 alerts — OMR 5</option>
+              <option value="wa_pack_500">Pack: 500 alerts — OMR 13</option>
+              <option value="wa_pack_1000">Pack: 1,000 alerts — OMR 25</option>
+              <option value="remove_monthly">Remove monthly add-on</option>
+            </select>
+            <input class="cf-input" type="text" id="waGrantNote" maxlength="200" placeholder="Payment reference / note (required)" style="margin-top:6px;">
+          </div>
+          <button class="form-submit" style="margin-top:8px;" onclick="grantClientWhatsAppAlerts('${c.id}')"><i class="ti ti-plus"></i> Apply WhatsApp Alerts</button>
         </div>
 
         <div id="cm-billing" style="display:none;">
@@ -637,6 +650,26 @@ async function saveClientWhatsAppAlerts(id){
       throw new Error(m||'Save failed');
     }
     showToast('Lead alert settings saved');
+    await selectClientDB(id);
+    await loadClientsFromDB();
+  }catch(e){alert('Error: '+e.message);}
+  finally{if(btn)btn.disabled=false;}
+}
+
+async function grantClientWhatsAppAlerts(id){
+  if(userRole!=='nesadmin'){alert('NES admin only.');return;}
+  const key=(document.getElementById('waGrantKey')||{}).value||'';
+  const note=((document.getElementById('waGrantNote')||{}).value||'').trim();
+  if(!key)return;
+  if(!note){alert('Add the payment reference or a note first.');return;}
+  const label=(document.getElementById('waGrantKey').selectedOptions[0]||{}).textContent||key;
+  if(!confirm('Apply "'+label+'" to this client?'))return;
+  const btn=event&&event.target&&event.target.closest?event.target.closest('button'):null;
+  if(btn)btn.disabled=true;
+  try{
+    const {data,error}=await sb.rpc('grant_client_whatsapp_alerts',{p_client_id:id,p_addon_key:key,p_note:note});
+    if(error)throw new Error(error.message||'Apply failed');
+    showToast('WhatsApp alerts updated — monthly add-on '+data.monthly_addon+', pack balance '+data.pack_balance);
     await selectClientDB(id);
     await loadClientsFromDB();
   }catch(e){alert('Error: '+e.message);}

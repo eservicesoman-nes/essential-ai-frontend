@@ -547,7 +547,8 @@
     "imageTrial": "Geração de imagens (grátis por dia)",
     "briefcaseStorage": "Armazenamento da Pasta",
     "imageGen": "Geração de imagens",
-    "whatsappAlerts": "Alertas de contactos por WhatsApp"
+    "whatsappAlerts": "Alertas de contactos por WhatsApp",
+    "whatsappAlertPack": "Alertas WhatsApp extra (saldo do pacote)"
   },
   "weather": {
     "humidity": "Humidade",
