@@ -148,9 +148,24 @@ function openSubscribeModal(plan,planLabel){
   </div>`;
   showModal(t('ui.bill.subscribeTo').replace('{plan}',planLabel),html);
 }
+// Checkout buttons (subscribe + all top-ups): show "Processing…" while the
+// checkout link is created. If the user returns with the browser Back button,
+// the page is restored from cache with the old state, so restore each label.
+function nesBtnBusy(btn){
+  if(!btn) return;
+  if(!btn.dataset.nesLabel) btn.dataset.nesLabel=btn.innerHTML;
+  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+}
+window.addEventListener('pageshow',e=>{
+  if(!e.persisted) return;
+  document.querySelectorAll('[data-nes-label]').forEach(b=>{
+    b.disabled=false;b.innerHTML=b.dataset.nesLabel;delete b.dataset.nesLabel;
+  });
+});
+
 async function startSubscription(plan,cycle){
   const btn=event.target;
-  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  nesBtnBusy(btn);
   try{
     const res=await fetch(API_URL+'/api/paypal/create-subscription',{
       method:'POST',
@@ -312,7 +327,7 @@ async function addLocalCurrencyToPricing(){
 
 async function payWithPayPal(amountOMR,description,metadata){
   const btn=event.target;
-  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  nesBtnBusy(btn);
   const totalOMR=Math.round(amountOMR*1.05*1000)/1000;
   const amountUSD=Math.round((totalOMR/0.385)*100)/100;
   try{
@@ -356,7 +371,7 @@ function openVoiceTopupModal(){
 
 async function buyVoiceTopup(minutes,price,label){
   const btn=event.target;
-  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  nesBtnBusy(btn);
   const vatAmount=Math.round(price*0.05*100)/100;
   const totalAmount=Math.round((price+vatAmount)*100)/100;
   try{
@@ -403,7 +418,7 @@ function openAdamTopupModal(){
 
 async function buyAdamTopup(minutes,price,label){
   const btn=event.target;
-  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  nesBtnBusy(btn);
   const vatAmount=Math.round(price*0.05*100)/100;
   const totalAmount=Math.round((price+vatAmount)*100)/100;
   try{
@@ -450,7 +465,7 @@ function openWaAlertTopupModal(){
 
 async function buyWaAlertTopup(alerts,price){
   const btn=event.target;
-  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  nesBtnBusy(btn);
   const vatAmount=Math.round(price*0.05*100)/100;
   const totalAmount=Math.round((price+vatAmount)*100)/100;
   try{
@@ -495,7 +510,7 @@ function openBriefcaseTopupModal(){
 
 async function buyBriefcaseTopup(gb,price,label){
   const btn=event.target;
-  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  nesBtnBusy(btn);
   const vatAmount=Math.round(price*0.05*100)/100;
   const totalAmount=Math.round((price+vatAmount)*100)/100;
   try{
@@ -545,7 +560,7 @@ function openCreditsModal(){
 
 async function buyImageCredits(credits,price,label){
   const btn=event.target;
-  btn.disabled=true;btn.textContent=t('pricingPage.processing');
+  nesBtnBusy(btn);
   const vatAmount=Math.round(price*0.05*100)/100;
   const totalAmount=Math.round((price+vatAmount)*100)/100;
   try{
