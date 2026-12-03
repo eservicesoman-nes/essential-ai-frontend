@@ -788,6 +788,8 @@
       "defaultLower": "predefinida",
       "default": "Predefinida",
       "writeReply": "Escreva a sua resposta...",
+      "reply": "Responder",
+      "to": "Para",
       "comingSoon": "Brevemente",
       "encrypted": "Encriptado · SMTP",
       "planLimit": "Limite do plano atingido — {n} contas (plano {plan})",
