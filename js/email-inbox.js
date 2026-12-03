@@ -256,32 +256,63 @@ async function deleteEmail(idx) {
   showToast(t('toast.emailRemovedFromView'));
 }
 
+function _mailFullScreen(id, titleHtml, fieldsHtml, bodyId, bodyPh, sendFn){
+  const old = document.getElementById(id); if (old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = id;
+  ov.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--bg);display:flex;flex-direction:column;';
+  const fld = 'width:100%;padding:10px 16px;border:none;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font-size:.85rem;outline:none;box-sizing:border-box;';
+  ov.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);background:var(--card);">'
+    + '<div style="font-size:.95rem;font-weight:700;color:var(--nes-blue);">' + titleHtml + '</div>'
+    + '<button aria-label="' + t('common.cancel') + '" onclick="document.getElementById(\'' + id + '\').remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.3rem;line-height:1;">&#x2715;</button></div>'
+    + '<div style="display:flex;flex-direction:column;flex:1;min-height:0;max-width:960px;width:100%;margin:0 auto;">'
+    + fieldsHtml.split('__FLD__').join(fld)
+    + '<textarea id="' + bodyId + '" placeholder="' + bodyPh + '" style="flex:1;min-height:200px;width:100%;padding:16px;border:none;background:transparent;color:var(--text);font-size:.95rem;line-height:1.6;resize:none;outline:none;font-family:var(--ui);box-sizing:border-box;"></textarea>'
+    + '<div id="' + id + '-extra"></div></div>'
+    + '<div style="display:flex;gap:10px;align-items:center;padding:12px 16px;border-top:1px solid var(--border);background:var(--card);">'
+    + '<button onclick="' + sendFn + '()" style="padding:9px 26px;border-radius:20px;border:none;background:linear-gradient(135deg,#1a56db,#2563eb);color:#fff;cursor:pointer;font-size:.85rem;font-weight:600;display:flex;align-items:center;gap:6px;"><i class="ti ti-send"></i> ' + t('ui.mail.send') + '</button>'
+    + '<button onclick="document.getElementById(\'' + id + '\').remove()" style="padding:9px 18px;border-radius:20px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;font-size:.85rem;">' + t('common.cancel') + '</button></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') ov.remove();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); window[sendFn](); }
+  });
+  return ov;
+}
+
 function showComposeModal() {
   const accounts = window._inboxAccounts || [];
   const labels = window._accountLabels || {};
-  const existing = document.getElementById('compose-modal');
-  if (existing) existing.remove();
-  const modal = document.createElement('div');
-  modal.id = 'compose-modal';
-  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:20px;';
   let optionsHtml = '';
   accounts.forEach(function(a){ optionsHtml += '<option value="'+a+'">'+(labels[a]||a)+'</option>'; });
-  modal.innerHTML = '<div style="background:var(--card);border:1px solid var(--border);border-radius:12px 12px 0 0;padding:20px;width:100%;max-width:640px;">'
-    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">'
-    + '<div style="font-size:.85rem;font-weight:700;color:var(--nes-blue);"><i class="ti ti-pencil"></i> '+t('ui.mail.newEmail')+'</div>'
-    + '<button onclick="document.getElementById(\'compose-modal\').remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;">&#x2715;</button>'
-    + '</div>'
-    + '<select id="composeFrom" style="width:100%;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.75rem;margin-bottom:6px;">' + optionsHtml + '</select>'
-    + '<input id="composeTo" placeholder="'+t('ui.mail.toPlaceholder')+'" style="width:100%;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.75rem;margin-bottom:6px;outline:none;">'
-    + '<input id="composeSubject" placeholder="'+t('ui.mail.subject')+'" style="width:100%;padding:6px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.75rem;margin-bottom:6px;outline:none;">'
-    + '<textarea id="composeBody" placeholder="'+t('ui.mail.writeMessage')+'" style="width:100%;padding:8px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.75rem;resize:none;height:120px;outline:none;font-family:var(--ui);"></textarea>'
-    + '<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px;">'
-    + `<button onclick="document.getElementById('compose-modal').remove()" style="padding:6px 16px;border-radius:6px;border:1px solid var(--border);background:none;color:var(--muted);cursor:pointer;font-size:.75rem;">${t('common.cancel')}</button>`
-    + '<button onclick="sendComposedEmail()" style="padding:6px 16px;border-radius:6px;border:none;background:linear-gradient(135deg,#1a56db,#2563eb);color:#fff;cursor:pointer;font-size:.75rem;font-weight:600;"><i class="ti ti-send"></i> '+t('ui.mail.send')+'</button>'
-    + '</div></div>';
-  document.body.appendChild(modal);
-  modal.addEventListener('click', function(e){ if(e.target===modal) modal.remove(); });
-  setTimeout(function(){ const t=document.getElementById('composeTo'); if(t)t.focus(); }, 100);
+  const fields = '<select id="composeFrom" style="__FLD__cursor:pointer;">' + optionsHtml + '</select>'
+    + '<input id="composeTo" placeholder="'+t('ui.mail.toPlaceholder')+'" style="__FLD__">'
+    + '<input id="composeSubject" placeholder="'+t('ui.mail.subject')+'" style="__FLD__font-weight:600;">';
+  _mailFullScreen('compose-modal', '<i class="ti ti-pencil"></i> '+t('ui.mail.newEmail'), fields, 'composeBody', t('ui.mail.writeMessage'), 'sendComposedEmail');
+  setTimeout(function(){ const el=document.getElementById('composeTo'); if(el)el.focus(); }, 100);
+}
+
+function showReplyModal() {
+  const e = window._currentEmail; if (!e) return;
+  const accounts = window._inboxAccounts || [];
+  const labels = window._accountLabels || {};
+  const opts = accounts.map(function(a){ return '<option value="'+a+'"'+(a===e.account_email?' selected':'')+'>'+(labels[a]||a.split('@')[0])+'</option>'; }).join('');
+  const esc = function(x){ return String(x||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+  const subj = 'Re: ' + (e.subject||'').replace(/^re:\s*/i,'');
+  const fields = '<select id="replyFrom" aria-label="'+t('ui.mail.replyFrom')+'" style="__FLD__cursor:pointer;">' + opts + '</select>'
+    + '<input value="'+esc(e.from_name ? e.from_name+' <'+e.from_address+'>' : e.from_address)+'" readonly aria-label="'+t('ui.mail.to')+'" style="__FLD__color:var(--muted);">'
+    + '<input value="'+esc(subj)+'" readonly style="__FLD__font-weight:600;color:var(--muted);">';
+  const ov = _mailFullScreen('reply-modal', '<i class="ti ti-arrow-back-up"></i> '+t('ui.mail.reply'), fields, 'replyBody', t('ui.mail.writeReply'), 'sendReplyFromModal');
+  const orig = document.getElementById('emailBodyPanel');
+  const txt = orig ? (orig.innerText||'').trim().slice(0, 4000) : '';
+  const extra = document.getElementById('reply-modal-extra');
+  if (extra && txt) extra.innerHTML = '<details style="padding:8px 16px;border-top:1px solid var(--border);color:var(--muted);font-size:.78rem;max-height:30vh;overflow:auto;"><summary style="cursor:pointer;">'+esc(e.from_name||e.from_address)+'</summary><div style="white-space:pre-wrap;margin-top:8px;line-height:1.5;">'+esc(txt)+'</div></details>';
+  setTimeout(function(){ const el=document.getElementById('replyBody'); if(el)el.focus(); }, 100);
+}
+
+function sendReplyFromModal() {
+  const e = window._currentEmail; if (!e) return;
+  sendReply(e.from_address, (e.subject||'').replace(/^re:\s*/i,''));
 }
 
 async function sendComposedEmail() {
@@ -407,22 +438,9 @@ function showEmail(idx){
     <div style="flex:1;padding:18px;overflow-y:auto;font-size:.82rem;color:var(--text);line-height:1.7;" id="emailBodyPanel">
       <div style="color:var(--muted);font-family:var(--mono);font-size:.72rem;text-align:center;padding:20px;"><i class="ti ti-loader-2 ti-spin"></i> ${t('common.loading')}</div>
     </div>
-    <div style="border-top:1px solid var(--border);padding:12px 18px;">
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-        <span style="font-size:.65rem;color:var(--muted);">${t('ui.mail.replyFrom')}</span>
-        <select id="replyFrom" style="font-size:.65rem;padding:3px 10px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;">
-          ${accounts.map(a=>`<option value="${a}" ${a===e.account_email?'selected':''}>${(window._accountLabels&&window._accountLabels[a])||a.split('@')[0]}${a===e.account_email?' · '+t('ui.mail.defaultLower'):''}</option>`).join('')}
-        </select>
-        <span style="font-size:.6rem;padding:2px 6px;border-radius:6px;background:#0d2818;color:#3fb950;">${t('ui.mail.default')}</span>
-      </div>
-      <textarea id="replyBody" placeholder="${t('ui.mail.writeReply')}" style="width:100%;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:.75rem;color:var(--text);resize:none;height:64px;outline:none;font-family:var(--ui);"></textarea>
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;">
-        <div style="display:flex;gap:6px;">
-          <button onclick="sendReply('${e.from_address}','${(e.subject||'').replace(/'/g,'')}')" style="background:var(--nes-btn-grad);border:none;color:#fff;font-size:.72rem;padding:6px 16px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:5px;"><i class="ti ti-send"></i> ${t('ui.mail.send')}</button>
-          <button disabled title="${t('ui.mail.comingSoon')}" style="background:none;border:1px solid var(--border);color:var(--muted);font-size:.72rem;padding:6px 12px;border-radius:6px;cursor:not-allowed;opacity:.5;display:flex;align-items:center;gap:5px;"><i class="ti ti-paperclip"></i> ${t('chatUi.attach')}</button>
-        </div>
-        <span style="font-size:.65rem;color:var(--muted);">${t('ui.mail.encrypted')}</span>
-      </div>
+    <div style="border-top:1px solid var(--border);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;">
+      <button onclick="showReplyModal()" style="background:var(--nes-btn-grad);border:none;color:#fff;font-size:.78rem;padding:8px 20px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:6px;"><i class="ti ti-arrow-back-up"></i> ${t('ui.mail.reply')}</button>
+      <span style="font-size:.65rem;color:var(--muted);">${t('ui.mail.encrypted')}</span>
     </div>`;
 }
 
@@ -446,7 +464,7 @@ async function sendReply(to, originalSubject){
     });
     if(!res.ok){const e=await res.json();throw new Error(e.error||t('popup.failedToSend'));}
     showToast(t('toast.replySent'));
-    document.getElementById('replyBody').value='';
+    const rm=document.getElementById('reply-modal'); if(rm) rm.remove();
   }catch(e){showToast(t('popup.error')+': '+e.message);}
 }
 

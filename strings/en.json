@@ -801,6 +801,8 @@
       "defaultLower": "default",
       "default": "Default",
       "writeReply": "Write your reply...",
+      "reply": "Reply",
+      "to": "To",
       "comingSoon": "Coming soon",
       "encrypted": "Encrypted · SMTP",
       "planLimit": "Plan limit reached — {n} accounts ({plan} plan)",

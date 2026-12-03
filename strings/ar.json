@@ -788,6 +788,8 @@
       "defaultLower": "افتراضي",
       "default": "افتراضي",
       "writeReply": "اكتب ردك...",
+      "reply": "رد",
+      "to": "إلى",
       "comingSoon": "قريباً",
       "encrypted": "مشفّر · SMTP",
       "planLimit": "تم بلوغ حد الباقة — {n} حسابات (باقة {plan})",
