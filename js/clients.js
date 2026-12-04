@@ -342,6 +342,7 @@ function renderClientDetail(c,colors,textColors,idx){
             </div>
           </div>
           <button class="form-submit" style="margin-top:10px;" onclick="saveClientAgents('${c.id}')"><i class="ti ti-device-floppy"></i> Save Agent Settings</button>
+          ${userRole==='nesadmin'?receptionistAdminBox(c):''}
 
           <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin:20px 0 8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-language" style="margin-inline-end:5px;"></i>VOICE &amp; REGION — controls what language Sara/Adam/Layla listen for and how calls open/close</div>
           <div class="creds-grid">
@@ -608,6 +609,47 @@ async function saveClientBranding(id){
   const data={};
   document.querySelectorAll('#cm-branding [data-field]').forEach(el=>{data[el.dataset.field]=el.value.trim();});
   try{const r=await fetch(API_URL+'/api/admin/client/'+id+'/branding',{method:'PATCH',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token},body:JSON.stringify(data)});if(!r.ok)throw new Error((await r.json()).error);showToast('Branding saved');}catch(e){alert('Error: '+e.message);}
+}
+
+// NES AI Receptionist (SIP) — admin only. Saved via RPC admin_set_client_receptionist (nesadmin check in DB).
+// Inputs use ids, not data-field, so Save Agent Settings never posts them to the credentials endpoint.
+function receptionistAdminBox(c){
+  const v=k=>esc(String(c[k]||''));
+  const f=(lbl,id,key,ph)=>`<div class="cred-field"><div class="cf-lbl">${lbl}</div><input class="cf-input" type="text" id="${id}_${c.id}" value="${v(key)}" placeholder="${ph}" autocomplete="off"></div>`;
+  return `<div id="rcpBox_${c.id}" style="margin-top:20px;">
+    <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin-bottom:8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-phone-incoming" style="margin-inline-end:5px;"></i>NES AI RECEPTIONIST (SIP) — Admin only</div>
+    <div class="cred-field" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
+      <input type="checkbox" id="rcpOn_${c.id}" ${c.sip_enabled===true?'checked':''} style="width:16px;height:16px;">
+      <label for="rcpOn_${c.id}" style="font-size:.8rem;cursor:pointer;">Receptionist on for this client</label>
+    </div>
+    <div class="creds-grid">
+      ${f('Receptionist number (DID, +968…)','rcpDid','sip_did','+968…')}
+      ${f('Vapi phone number ID','rcpPn','vapi_phone_number_id','Not configured')}
+      ${f('Vapi SIP credential ID','rcpCred','vapi_sip_credential_id','Not configured')}
+      ${f('Fallback number (human line)','rcpFb','sip_fallback_number','+968…')}
+    </div>
+    <div style="font-size:.65rem;color:var(--muted);margin-top:6px;">SIP passwords go into Vapi only — never here.</div>
+    <button class="form-submit" style="margin-top:10px;" onclick="saveClientReceptionist('${c.id}',this)"><i class="ti ti-device-floppy"></i> Save Receptionist</button>
+  </div>`;
+}
+
+async function saveClientReceptionist(id,btn){
+  const val=k=>(document.getElementById(k+'_'+id)||{}).value||'';
+  const on=!!(document.getElementById('rcpOn_'+id)||{}).checked;
+  const msgs={bad_did:'Receptionist number must be in +968… format',bad_fallback:'Fallback number must be in +968… format',
+    bad_phone_number_id:'Vapi phone number ID has invalid characters',bad_credential_id:'Vapi SIP credential ID has invalid characters',
+    need_number:'Add the receptionist number or the Vapi phone number ID before switching on',
+    did_in_use:'That receptionist number is already used by another client',phone_number_id_in_use:'That Vapi phone number ID is already used by another client',
+    'not allowed':'Admin only'};
+  if(btn)btn.disabled=true;
+  try{
+    const{error}=await sb.rpc('admin_set_client_receptionist',{p_client_id:id,p_enabled:on,p_sip_did:val('rcpDid').trim(),
+      p_vapi_phone_number_id:val('rcpPn').trim(),p_vapi_sip_credential_id:val('rcpCred').trim(),p_fallback_number:val('rcpFb').trim()});
+    if(error)throw new Error(msgs[error.message]||error.message);
+    showToast(on?'Receptionist saved · ON':'Receptionist saved · OFF');
+    await loadClientsFromDB();
+  }catch(e){showToast('❌ '+e.message);}
+  finally{if(btn)btn.disabled=false;}
 }
 
 async function saveClientAgents(id){
