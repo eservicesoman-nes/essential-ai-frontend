@@ -660,9 +660,9 @@ function leadAutoCallBox(c){
     <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin-bottom:8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-phone-call" style="margin-inline-end:5px;"></i>LEAD FORM AUTO-CALL — Admin only</div>
     <div class="cred-field" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
       <input type="checkbox" id="lfAuto_${c.id}" ${c.lead_form_auto_call===true?'checked':''} style="width:16px;height:16px;">
-      <label for="lfAuto_${c.id}" style="font-size:.8rem;cursor:pointer;">Call website form leads automatically (Sara/Adam within about 1 minute)</label>
+      <label for="lfAuto_${c.id}" style="font-size:.8rem;cursor:pointer;">Call all website form leads automatically (Sara within about 1 minute)</label>
     </div>
-    <div style="font-size:.65rem;color:var(--muted);">Off: form leads wait in Leads for a manual call.</div>
+    <div style="font-size:.65rem;color:var(--muted);">Off: leads wait in Leads for a manual Sara call. Government, Aviation and Ports leads are always called automatically by Adam (if the plan includes Adam).</div>
     <button class="form-submit" style="margin-top:10px;" onclick="saveLeadAutoCall('${c.id}',this)"><i class="ti ti-device-floppy"></i> Save Auto-call</button>
   </div>`;
 }
