@@ -479,17 +479,18 @@
     "emailPasswordRequired": "Email e palavra-passe obrigatórios.",
     "emailRequired": "Email obrigatório.",
     "checkEmailResetLink": "Verifique o seu email para um link de recuperação de palavra-passe.",
-    "enterNewPasswordPrompt": "Introduza a sua nova palavra-passe (mín. 6 carateres):",
+    "enterNewPasswordPrompt": "Introduza a sua nova palavra-passe (mín. 8 carateres):",
     "failedUpdatePassword": "Falha ao atualizar palavra-passe: ",
     "passwordUpdatedSignIn": "Palavra-passe atualizada com sucesso. Inicie sessão com a nova palavra-passe.",
-    "passwordMin6Chars": "A palavra-passe deve ter pelo menos 6 carateres.",
+    "passwordMin6Chars": "A palavra-passe deve ter pelo menos 8 carateres.",
     "passwordsDoNotMatch": "As palavras-passe não coincidem.",
     "updating": "A atualizar...",
     "update": "Atualizar",
     "passwordUpdatedSuccess": "Palavra-passe atualizada com sucesso!",
     "today": "Hoje",
     "yesterday": "Ontem",
-    "chat": "Conversa"
+    "chat": "Conversa",
+    "currentPwdRequired": "Introduza a sua palavra-passe atual."
   },
   "chatError": {
     "webSearchOn": "Pesquisa Web ATIVA",
@@ -845,7 +846,8 @@
       "workspace": "Espaço de trabalho",
       "enterNewPwd": "Introduza abaixo a nova palavra-passe",
       "newPwd": "Nova palavra-passe",
-      "confirmPwd": "Confirmar nova palavra-passe"
+      "confirmPwd": "Confirmar nova palavra-passe",
+      "currentPwd": "Palavra-passe atual"
     },
     "brief": {
       "loadError": "Erro ao carregar os ficheiros",

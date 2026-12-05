@@ -479,17 +479,18 @@
     "emailPasswordRequired": "البريد الإلكتروني وكلمة المرور مطلوبان.",
     "emailRequired": "البريد الإلكتروني مطلوب.",
     "checkEmailResetLink": "تحقق من بريدك الإلكتروني للحصول على رابط إعادة تعيين كلمة المرور.",
-    "enterNewPasswordPrompt": "أدخل كلمة المرور الجديدة (6 أحرف على الأقل):",
+    "enterNewPasswordPrompt": "أدخل كلمة المرور الجديدة (8 أحرف على الأقل):",
     "failedUpdatePassword": "فشل تحديث كلمة المرور: ",
     "passwordUpdatedSignIn": "تم تحديث كلمة المرور بنجاح. يرجى تسجيل الدخول بكلمة المرور الجديدة.",
-    "passwordMin6Chars": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل.",
+    "passwordMin6Chars": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
     "passwordsDoNotMatch": "كلمتا المرور غير متطابقتين.",
     "updating": "جاري التحديث...",
     "update": "تحديث",
     "passwordUpdatedSuccess": "تم تحديث كلمة المرور بنجاح!",
     "today": "اليوم",
     "yesterday": "أمس",
-    "chat": "محادثة"
+    "chat": "محادثة",
+    "currentPwdRequired": "أدخل كلمة المرور الحالية."
   },
   "chatError": {
     "webSearchOn": "البحث في الإنترنت مُفعّل",
@@ -845,7 +846,8 @@
       "workspace": "مساحة العمل",
       "enterNewPwd": "أدخل كلمة المرور الجديدة أدناه",
       "newPwd": "كلمة المرور الجديدة",
-      "confirmPwd": "تأكيد كلمة المرور الجديدة"
+      "confirmPwd": "تأكيد كلمة المرور الجديدة",
+      "currentPwd": "كلمة المرور الحالية"
     },
     "brief": {
       "loadError": "خطأ في تحميل الملفات",
