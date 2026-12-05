@@ -8,6 +8,8 @@
   :root { --bg:#0a0f1e; --card:#121a2e; --text:#e8e8ec; --muted:#8b949e; --blue:#409cff; --line:#23304d; --ok:#3fb950; --err:#f85149; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+  html.embed body { min-height:0; flex-direction:column; align-items:stretch; justify-content:flex-start; padding:0; background:transparent; }
+  html.embed .card { max-width:none; }
   .card { width:100%; max-width:440px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:28px 22px; }
   .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; }
   .brand { font-size:.8rem; color:var(--muted); }
@@ -29,6 +31,7 @@
 </style>
 </head>
 <body>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
 <div class="card">
   <div class="top"><span class="brand" id="brand">—</span><button class="lang" id="langBtn" type="button">EN</button></div>
   <h1 id="title"></h1>
@@ -119,6 +122,7 @@
     b.querySelector('[data-v=no]').textContent = pt ? 'Recusar' : 'Decline';
     b.querySelector('[data-v=yes]').textContent = pt ? 'Aceitar' : 'Accept';
     b.addEventListener('click', (ev) => { const v = ev.target.getAttribute && ev.target.getAttribute('data-v'); if (!v) return; setPxConsent(v); b.remove(); if (v === 'yes') loadPixel(); });
+    if (document.documentElement.classList.contains('embed')) { b.style.position = 'static'; b.style.maxWidth = 'none'; b.style.margin = '12px 0 0'; }
     document.body.appendChild(b);
   }
   function pxStart(fromServer) {
@@ -128,6 +132,16 @@
     const c = getPxConsent(); if (c === 'yes') loadPixel(); else if (c === '') pxBanner(); // Portugal (GDPR): consent first
   }
   render();
+</script>
+<script>
+  (function () {
+    if (window.self === window.top) return;
+    var last = 0;
+    function post() { var h = Math.ceil(document.body.getBoundingClientRect().height) + 4; if (h !== last) { last = h; parent.postMessage({ nesLeadHeight: h }, '*'); } }
+    window.addEventListener('load', post); window.addEventListener('resize', post);
+    if (window.ResizeObserver) new ResizeObserver(post).observe(document.body);
+    post();
+  })();
 </script>
 </body>
 </html>
