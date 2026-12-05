@@ -343,6 +343,7 @@ function renderClientDetail(c,colors,textColors,idx){
           </div>
           <button class="form-submit" style="margin-top:10px;" onclick="saveClientAgents('${c.id}')"><i class="ti ti-device-floppy"></i> Save Agent Settings</button>
           ${userRole==='nesadmin'?receptionistAdminBox(c):''}
+          ${userRole==='nesadmin'?leadAutoCallBox(c):''}
 
           <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin:20px 0 8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-language" style="margin-inline-end:5px;"></i>VOICE &amp; REGION — controls what language Sara/Adam/Layla listen for and how calls open/close</div>
           <div class="creds-grid">
@@ -647,6 +648,32 @@ async function saveClientReceptionist(id,btn){
       p_vapi_phone_number_id:val('rcpPn').trim(),p_vapi_sip_credential_id:val('rcpCred').trim(),p_fallback_number:val('rcpFb').trim()});
     if(error)throw new Error(msgs[error.message]||error.message);
     showToast(on?'Receptionist saved · ON':'Receptionist saved · OFF');
+    await loadClientsFromDB();
+  }catch(e){showToast('❌ '+e.message);}
+  finally{if(btn)btn.disabled=false;}
+}
+
+// Lead form auto-call (admin only). Off: form leads are saved as 'manual_call' and wait for a manual Sara call from Leads.
+// On: saved as 'new' and the 60-second callback runs. Saved via RPC admin_set_lead_form_auto_call (nesadmin check in DB).
+function leadAutoCallBox(c){
+  return `<div style="margin-top:20px;">
+    <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin-bottom:8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-phone-call" style="margin-inline-end:5px;"></i>LEAD FORM AUTO-CALL — Admin only</div>
+    <div class="cred-field" style="display:flex;align-items:center;gap:10px;padding:6px 0;">
+      <input type="checkbox" id="lfAuto_${c.id}" ${c.lead_form_auto_call===true?'checked':''} style="width:16px;height:16px;">
+      <label for="lfAuto_${c.id}" style="font-size:.8rem;cursor:pointer;">Call website form leads automatically (Sara/Adam within about 1 minute)</label>
+    </div>
+    <div style="font-size:.65rem;color:var(--muted);">Off: form leads wait in Leads for a manual call.</div>
+    <button class="form-submit" style="margin-top:10px;" onclick="saveLeadAutoCall('${c.id}',this)"><i class="ti ti-device-floppy"></i> Save Auto-call</button>
+  </div>`;
+}
+
+async function saveLeadAutoCall(id,btn){
+  const on=!!(document.getElementById('lfAuto_'+id)||{}).checked;
+  if(btn)btn.disabled=true;
+  try{
+    const{error}=await sb.rpc('admin_set_lead_form_auto_call',{p_client_id:id,p_on:on});
+    if(error)throw new Error(error.message==='not allowed'?'Admin only':error.message);
+    showToast(on?'Auto-call ON':'Auto-call OFF');
     await loadClientsFromDB();
   }catch(e){showToast('❌ '+e.message);}
   finally{if(btn)btn.disabled=false;}
