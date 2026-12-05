@@ -492,17 +492,18 @@
     "emailPasswordRequired": "Email and password required.",
     "emailRequired": "Email required.",
     "checkEmailResetLink": "Check your email for a password reset link.",
-    "enterNewPasswordPrompt": "Enter your new password (min 6 characters):",
+    "enterNewPasswordPrompt": "Enter your new password (min 8 characters):",
     "failedUpdatePassword": "Failed to update password: ",
     "passwordUpdatedSignIn": "Password updated successfully. Please sign in with your new password.",
-    "passwordMin6Chars": "Password must be at least 6 characters.",
+    "passwordMin6Chars": "Password must be at least 8 characters.",
     "passwordsDoNotMatch": "Passwords do not match.",
     "updating": "Updating...",
     "update": "Update",
     "passwordUpdatedSuccess": "Password updated successfully!",
     "today": "Today",
     "yesterday": "Yesterday",
-    "chat": "Chat"
+    "chat": "Chat",
+    "currentPwdRequired": "Enter your current password."
   },
   "chatError": {
     "webSearchOn": "Web Search ON",
@@ -858,7 +859,8 @@
       "workspace": "Workspace",
       "enterNewPwd": "Enter your new password below",
       "newPwd": "New password",
-      "confirmPwd": "Confirm new password"
+      "confirmPwd": "Confirm new password",
+      "currentPwd": "Current password"
     },
     "brief": {
       "loadError": "Error loading files",

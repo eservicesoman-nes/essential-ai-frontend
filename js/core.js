@@ -557,7 +557,7 @@ async function checkRecoveryMode(){
   const hash=window.location.hash;
   if(hash&&hash.includes('type=recovery')){
     const newPass=prompt(t('authFlow.enterNewPasswordPrompt'));
-  if(newPass&&newPass.length>=6){
+  if(newPass&&newPass.length>=8){
       const{error}=await sb.auth.updateUser({password:newPass});
       if(error){alert(t('authFlow.failedUpdatePassword')+error.message);}
       else{alert(t('authFlow.passwordUpdatedSignIn'));window.location.hash='';window.location.reload();}
@@ -654,7 +654,8 @@ function showChangePassword(){
   modal.innerHTML=`<div style="background:#161b22;border:1px solid #1a2332;border-radius:14px;padding:28px;width:320px;max-width:90vw;">
     <div style="font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:6px;color:#e6edf3;">${t('auth.changePassword')}</div>
     <div style="font-size:12px;color:#8b949e;margin-bottom:20px;">${t('ui.core.enterNewPwd')}</div>
-    <input id="newPwd1" type="password" placeholder="${t('ui.core.newPwd')}" style="width:100%;background:#0a0f1e;border:1px solid #1a2332;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:13px;margin-bottom:10px;outline:none;box-sizing:border-box;">
+    <input id="curPwd" type="password" autocomplete="current-password" placeholder="${t('ui.core.currentPwd')}" style="width:100%;background:#0a0f1e;border:1px solid #1a2332;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:13px;margin-bottom:10px;outline:none;box-sizing:border-box;">
+    <input id="newPwd1" type="password" autocomplete="new-password" placeholder="${t('ui.core.newPwd')}" style="width:100%;background:#0a0f1e;border:1px solid #1a2332;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:13px;margin-bottom:10px;outline:none;box-sizing:border-box;">
     <input id="newPwd2" type="password" placeholder="${t('ui.core.confirmPwd')}" style="width:100%;background:#0a0f1e;border:1px solid #1a2332;border-radius:8px;padding:10px 12px;color:#e6edf3;font-size:13px;margin-bottom:14px;outline:none;box-sizing:border-box;">
     <div id="pwdErr" style="font-size:12px;color:#f85149;margin-bottom:10px;display:none;"></div>
     <div style="display:flex;gap:8px;">
@@ -663,18 +664,20 @@ function showChangePassword(){
     </div>
   </div>`;
   document.body.appendChild(modal);
-  document.getElementById('newPwd1').focus();
+  document.getElementById('curPwd').focus();
 }
 
 async function doChangePassword(){
   const p1=document.getElementById('newPwd1').value;
   const p2=document.getElementById('newPwd2').value;
+  const cur=document.getElementById('curPwd').value;
   const err=document.getElementById('pwdErr');err.style.display='none';
-  if(!p1||p1.length<6){err.textContent=t('authFlow.passwordMin6Chars');err.style.display='block';return;}
+  if(!cur){err.textContent=t('authFlow.currentPwdRequired');err.style.display='block';return;}
+  if(!p1||p1.length<8){err.textContent=t('authFlow.passwordMin6Chars');err.style.display='block';return;}
   if(p1!==p2){err.textContent=t('authFlow.passwordsDoNotMatch');err.style.display='block';return;}
   const btn=document.querySelector('#changePwdModal button:last-child');
   btn.textContent=t('authFlow.updating');btn.disabled=true;
-  const{error}=await sb.auth.updateUser({password:p1});
+  const{error}=await sb.auth.updateUser({password:p1,current_password:cur});
   if(error){err.textContent=error.message;err.style.display='block';btn.textContent=t('authFlow.update');btn.disabled=false;}
   else{document.getElementById('changePwdModal').remove();alert(t('authFlow.passwordUpdatedSuccess'));}
 }
