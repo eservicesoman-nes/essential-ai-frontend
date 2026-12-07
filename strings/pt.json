@@ -578,7 +578,9 @@
     "tabAll": "Todos",
     "tabToday": "Hoje",
     "tabWeek": "Esta semana",
-    "tabRepeats": "Repetidos"
+    "tabRepeats": "Repetidos",
+    "tabReceptionist": "Receção",
+    "receptionistTip": "Mensagem registada pela receção com IA"
   },
   "team": {
     "members": "MEMBROS DA EQUIPA",
