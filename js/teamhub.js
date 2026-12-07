@@ -373,7 +373,10 @@ async function thChannel(main, id) {
   const inp = document.getElementById('thInput');
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); thSend(id); } });
   // Live updates for this channel (Row Level Security decides what arrives).
-  TH.rt = sb.channel('team-' + id)
+  // Unique topic per open: removeChannel() is async, so reusing 'team-<id>' can return the old,
+  // already-subscribed channel and .on() then throws. A failed live feed must never blank the hub.
+  try {
+  TH.rt = sb.channel('team-' + id + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'team_messages', filter: 'channel_id=eq.' + id }, (p) => {
       const m = p.new;
       if (!m || !document.getElementById('thMsgs')) return;
@@ -385,6 +388,7 @@ async function thChannel(main, id) {
       b.insertAdjacentHTML('beforeend', thMsgHtml(m));
       b.scrollTop = b.scrollHeight;
     }).subscribe();
+  } catch (e) { console.warn('team hub: live updates unavailable', e && e.message); TH.rt = null; }
   if (member) {
     thApi('PATCH', '/team/channels/' + id + '/me', { read: true }).then(() => { TH.unread[id] = 0; member.last_read_at = new Date().toISOString(); thRenderSide(); }).catch(() => {});
   }

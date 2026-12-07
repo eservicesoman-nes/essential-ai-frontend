@@ -48,22 +48,23 @@ let _partnerTab = 'overview';
 let imageCredits={dailyFreeRemaining:3,balance:0,freeAllowanceActive:true};
 
 (function(){
-  let startY=0, startTime=0, pulling=false;
+  let startY=0, startX=0, startTime=0, pulling=false, scrollers=[];
   const indicator = document.createElement('div');
   indicator.id='pullIndicator';
   indicator.style.cssText='position:fixed;top:0;left:0;right:0;height:3px;background:var(--nes-blue);transform:scaleX(0);transform-origin:left;transition:transform .2s;z-index:9999;opacity:0;';
   document.body.appendChild(indicator);
+  // Every scrollable ancestor (and the page) must be at the very top, otherwise this is a normal scroll.
+  const scrollAncestors=(el)=>{const list=[];while(el && el!==document.body && el!==document.documentElement){const cs=getComputedStyle(el);if(el.scrollHeight>el.clientHeight+1 && /(auto|scroll)/.test(cs.overflowY))list.push(el);el=el.parentElement;}return list;};
 
   document.addEventListener('touchstart', (e)=>{
-    let el = e.target;
-    let scrollable = null;
-    while(el && el !== document.body){
-      if(el.scrollHeight > el.clientHeight){ scrollable = el; break; }
-      el = el.parentElement;
-    }
-    const atTop = scrollable ? scrollable.scrollTop === 0 : true;
+    pulling=false;
+    if(e.touches.length!==1) return;
+    if(e.target.closest && e.target.closest('textarea,input,select,[contenteditable="true"]')) return;
+    scrollers=scrollAncestors(e.target);
+    const atTop = (window.scrollY||0)===0 && scrollers.every(el=>el.scrollTop<=0);
     if(atTop){
       startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
       startTime = Date.now();
       pulling = true;
     }
@@ -72,8 +73,11 @@ let imageCredits={dailyFreeRemaining:3,balance:0,freeAllowanceActive:true};
   document.addEventListener('touchmove', (e)=>{
     if(!pulling) return;
     const dy = e.touches[0].clientY - startY;
-    if(dy > 0 && dy < 120){
-      const pct = dy/120;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    // Cancel if the content scrolled, or the gesture is sideways / not clearly downward.
+    if(dx > 30 || dx > dy*0.5 || scrollers.some(el=>el.scrollTop>0)){ pulling=false; indicator.style.transform='scaleX(0)'; indicator.style.opacity='0'; return; }
+    if(dy > 0 && dy < 160){
+      const pct = dy/160;
       indicator.style.opacity='1';
       indicator.style.transform='scaleX('+pct+')';
     }
@@ -82,10 +86,11 @@ let imageCredits={dailyFreeRemaining:3,balance:0,freeAllowanceActive:true};
   document.addEventListener('touchend', (e)=>{
     if(!pulling) return;
     const dy = e.changedTouches[0].clientY - startY;
+    const dx = Math.abs(e.changedTouches[0].clientX - startX);
     indicator.style.transform='scaleX(0)';
     indicator.style.opacity='0';
     pulling = false;
-    if(dy > 80){
+    if(dy > 140 && dx < 30 && dx < dy*0.5 && scrollers.every(el=>el.scrollTop<=0)){
       const lastView = (() => { try{ return localStorage.getItem('nes_last_view'); }catch(e2){ return 'chat'; } })();
       if(lastView==='inbox' && window._inboxClientId) loadInboxEmails(window._inboxClientId);
       else if(lastView==='ceo') loadCeoFeed();
