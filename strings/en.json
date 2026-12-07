@@ -774,6 +774,9 @@
       "apexConnectDesc": "60-sec callback on every lead",
       "apexOutreachDesc": "3-day follow-up re-engagement",
       "apexAdvisoryDesc": "Voice business advisor · 100 min/mo · set up on request",
+      "receptionistDesc": "Answers your calls 24/7 in Arabic and English · puts callers through in office hours · takes messages",
+      "receptionistSoon": "Coming soon",
+      "receptionistPrice": "OMR 49/mo · 300 min incl.",
       "pricesNote": "All prices in Omani Rial (OMR) · 1 USD ≈ 0.385 OMR · UAE/KSA/EU pricing available on request"
     },
     "mail": {
