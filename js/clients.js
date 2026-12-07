@@ -656,24 +656,30 @@ async function saveClientReceptionist(id,btn){
 
 // Receptionist call transfer (admin only). Targets live in receptionist_transfer_targets (RLS: nesadmin read).
 // Saved via RPC admin_set_transfer_targets (nesadmin check, cap, +country numbers validated in DB).
-// Transfers only happen during the client's call hours above (or 24/7), on the ticked days, in the client's timezone.
+// Transfers have their OWN office hours + days (separate from Sara's call hours / 24/7), in the client's time_zone.
 const _TR_DAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const _TR_TZ=['Asia/Muscat','Asia/Dubai','Asia/Riyadh','Asia/Qatar','Asia/Bahrain','Asia/Kuwait','Asia/Karachi','Europe/Lisbon','Europe/London'];
 function transferAdminBox(c){
   const days=Array.isArray(c.transfer_days)?c.transfer_days.map(Number):[0,1,2,3,4];
-  const tz=c.client_timezone||'Asia/Muscat';
+  const tz=c.time_zone||'Asia/Muscat';
+  const hS=String(c.transfer_hours_start||'09:00').slice(0,5), hE=String(c.transfer_hours_end||'17:00').slice(0,5);
+  const hOpt=cur=>Array.from({length:24},(_,h)=>{const v=String(h).padStart(2,'0')+':00';const l=(h===0?'12':h>12?h-12:h)+':00 '+(h<12?'AM':'PM');return `<option value="${v}" ${cur===v?'selected':''}>${l}</option>`;}).join('');
   const tzList=_TR_TZ.includes(tz)?_TR_TZ:[tz].concat(_TR_TZ);
   setTimeout(()=>loadTransferTargets(c.id),0);
   return `<div id="trBox_${c.id}" style="margin-top:20px;">
     <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin-bottom:8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-arrows-exchange" style="margin-inline-end:5px;"></i>RECEPTIONIST CALL TRANSFER — Admin only</div>
-    <div style="font-size:.65rem;color:var(--muted);margin-bottom:8px;">The receptionist puts callers straight through (cold transfer) during the call hours above, on the days ticked below. Outside those times, or if nobody matches, it takes a message. Transferred minutes count against the client's receptionist minutes.</div>
+    <div style="font-size:.65rem;color:var(--muted);margin-bottom:8px;">The receptionist puts callers straight through (cold transfer) only during the transfer office hours and days below (separate from Sara's booking hours). Outside those times, or if nobody matches, it takes a message. Transferred minutes count against the client's receptionist minutes.</div>
     <div id="trList_${c.id}" style="display:flex;flex-direction:column;gap:6px;"><div style="font-size:.75rem;color:var(--muted);">Loading…</div></div>
     <button class="form-submit" style="margin-top:8px;background:none;border:1px dashed #1a3a6e;color:var(--nes-blue);" onclick="addTransferRow('${c.id}')"><i class="ti ti-plus"></i> Add person / department</button>
     <div class="cf-lbl" style="margin-top:12px;">Transfer days</div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 8px;">
       ${_TR_DAYS.map((d,i)=>`<label style="font-size:.78rem;display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="trDay_${c.id}" value="${i}" ${days.includes(i)?'checked':''}> ${d}</label>`).join('')}
     </div>
-    <div class="cred-field" style="max-width:260px;"><div class="cf-lbl">Client timezone</div>
+    <div class="creds-grid" style="grid-template-columns:1fr 1fr;max-width:520px;">
+      <div class="cred-field"><div class="cf-lbl">Transfer hours start</div><select class="cf-input" id="trHs_${c.id}">${hOpt(hS)}</select></div>
+      <div class="cred-field"><div class="cf-lbl">Transfer hours end</div><select class="cf-input" id="trHe_${c.id}">${hOpt(hE)}</select></div>
+    </div>
+    <div class="cred-field" style="max-width:260px;"><div class="cf-lbl">Client timezone (also used by Sara)</div>
       <select class="cf-input" id="trTz_${c.id}">${tzList.map(z=>`<option value="${esc(z)}" ${z===tz?'selected':''}>${esc(z)}</option>`).join('')}</select>
     </div>
     <button class="form-submit" style="margin-top:10px;" onclick="saveTransferTargets('${c.id}',this)"><i class="ti ti-device-floppy"></i> Save Transfer</button>
@@ -715,13 +721,15 @@ async function saveTransferTargets(cid,btn){
   })).filter(t=>t.label||t.phone);
   const days=[...document.querySelectorAll('.trDay_'+cid)].filter(x=>x.checked).map(x=>Number(x.value));
   const tz=(document.getElementById('trTz_'+cid)||{}).value||'Asia/Muscat';
+  const hs=(document.getElementById('trHs_'+cid)||{}).value||'09:00', he=(document.getElementById('trHe_'+cid)||{}).value||'17:00';
+  if(he<=hs){showToast('❌ Transfer end time must be after the start time');return;}
   for(const t of targets){
     if(!t.label){showToast('❌ Every row needs a name');return;}
     if(!/^\+[1-9][0-9]{7,14}$/.test(t.phone)){showToast('❌ '+t.label+': number must be in +country format, e.g. +968…');return;}
   }
   if(btn)btn.disabled=true;
   try{
-    const{error}=await sb.rpc('admin_set_transfer_targets',{p_client_id:cid,p_targets:targets,p_days:days,p_timezone:tz});
+    const{error}=await sb.rpc('admin_set_transfer_targets',{p_client_id:cid,p_targets:targets,p_days:days,p_timezone:tz,p_hours_start:hs,p_hours_end:he});
     if(error)throw new Error(error.message==='not allowed'?'Admin only':error.message);
     showToast('Transfer saved · '+targets.length+' '+(targets.length===1?'person':'people'));
     await loadClientsFromDB();
