@@ -784,6 +784,7 @@
       "noEmails": "Nenhum email encontrado",
       "unknown": "Desconhecido",
       "noSubject": "(sem assunto)",
+      "backToInbox": "Voltar à caixa de entrada",
       "newEmail": "Novo email",
       "toPlaceholder": "Para: destinatario@email.com",
       "subject": "Assunto",
@@ -1143,6 +1144,8 @@
     "transit": "Transporte",
     "open": "Abrir no Google Maps",
     "needTo": "Introduza um destino.",
+    "osm": "Sugestões © OpenStreetMap",
+    "noResults": "Sem resultados. Pode pesquisar com este texto.",
     "note": "Abre o Google Maps com o seu trajeto.",
     "close": "Fechar"
   }

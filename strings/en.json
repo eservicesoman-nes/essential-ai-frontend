@@ -797,6 +797,7 @@
       "noEmails": "No emails found",
       "unknown": "Unknown",
       "noSubject": "(no subject)",
+      "backToInbox": "Back to inbox",
       "newEmail": "New Email",
       "toPlaceholder": "To: recipient@email.com",
       "subject": "Subject",
@@ -1156,6 +1157,8 @@
     "transit": "Transit",
     "open": "Open in Google Maps",
     "needTo": "Enter a destination.",
+    "osm": "Suggestions © OpenStreetMap",
+    "noResults": "No matches. You can still search with this text.",
     "note": "Opens Google Maps with your route.",
     "close": "Close"
   }

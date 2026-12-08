@@ -784,6 +784,7 @@
       "noEmails": "لا توجد رسائل",
       "unknown": "غير معروف",
       "noSubject": "(بدون موضوع)",
+      "backToInbox": "العودة إلى البريد",
       "newEmail": "رسالة جديدة",
       "toPlaceholder": "إلى: recipient@email.com",
       "subject": "الموضوع",
@@ -1143,6 +1144,8 @@
     "transit": "مواصلات",
     "open": "فتح في خرائط Google",
     "needTo": "أدخل الوجهة.",
+    "osm": "الاقتراحات © OpenStreetMap",
+    "noResults": "لا توجد نتائج. يمكنك البحث بهذا النص.",
     "note": "يفتح خرائط Google بمسارك.",
     "close": "إغلاق"
   }
