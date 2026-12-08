@@ -426,8 +426,11 @@ function showEmail(idx){
       if(readCol) { readCol.style.display = 'flex'; readCol.style.flexDirection = 'column'; }
     }
   }
+  const _mob = window.innerWidth <= 700;
+  if(_mob && typeof nesPushBack==='function') nesPushBack('email');
   panel.innerHTML=`
     <div style="padding:14px 18px;border-bottom:1px solid var(--border);">
+      ${_mob?`<button type="button" onclick="closeEmailMobile()" style="display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 12px;font-size:.78rem;cursor:pointer;margin-bottom:10px;"><i class="ti ti-arrow-left"></i> ${t('ui.mail.backToInbox','Back to inbox')}</button>`:''}
       <div style="font-size:.9rem;font-weight:600;color:var(--text);margin-bottom:6px;">${e.subject||t('ui.mail.noSubject')}</div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
         <span style="font-size:.65rem;padding:2px 8px;border-radius:12px;color:#fff;background:${color};">${e.account_email}</span>
@@ -624,4 +627,19 @@ function toggleStatusPanel(panel){
     if(cBtn){cBtn.style.background='var(--nes-blue)';cBtn.style.color='#fff';cBtn.style.border='none';}
     if(sBtn){sBtn.style.background='var(--surface)';sBtn.style.color='var(--muted)';sBtn.style.border='1px solid var(--border)';}
   }
+}
+
+// Mobile: leave the open email and show the inbox list again (back button and phone Back).
+function isEmailOpenMobile(){
+  const readCol=document.getElementById('emailPanel');
+  return window.innerWidth<=700 && !!readCol && readCol.style.display==='flex';
+}
+function closeEmailMobile(fromPop){
+  const grid=document.getElementById('inboxGrid');
+  if(!grid) return;
+  const listCol=grid.querySelector('div:first-child');
+  const readCol=document.getElementById('emailPanel');
+  if(listCol) listCol.style.display='flex';
+  if(readCol) readCol.style.display='none';
+  if(!fromPop && typeof nesBackConsumed==='function') nesBackConsumed('email');
 }

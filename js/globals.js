@@ -49,6 +49,8 @@ let imageCredits={dailyFreeRemaining:3,balance:0,freeAllowanceActive:true};
 
 (function(){
   let startY=0, startX=0, startTime=0, pulling=false, scrollers=[];
+  let lastScrollAt=0;
+  document.addEventListener('scroll',()=>{ lastScrollAt=Date.now(); if(pulling) pulling=false; },{capture:true,passive:true});
   const indicator = document.createElement('div');
   indicator.id='pullIndicator';
   indicator.style.cssText='position:fixed;top:0;left:0;right:0;height:3px;background:var(--nes-blue);transform:scaleX(0);transform-origin:left;transition:transform .2s;z-index:9999;opacity:0;';
@@ -59,7 +61,8 @@ let imageCredits={dailyFreeRemaining:3,balance:0,freeAllowanceActive:true};
   document.addEventListener('touchstart', (e)=>{
     pulling=false;
     if(e.touches.length!==1) return;
-    if(e.target.closest && e.target.closest('textarea,input,select,[contenteditable="true"]')) return;
+    if(e.target.closest && e.target.closest('textarea,input,select,[contenteditable="true"],#emailPanel,#thMsgs,#messages,[role="dialog"],.no-ptr')) return;
+    if(Date.now()-lastScrollAt < 500) return; // still moving from a scroll / fling
     scrollers=scrollAncestors(e.target);
     const atTop = (window.scrollY||0)===0 && scrollers.every(el=>el.scrollTop<=0);
     if(atTop){
@@ -290,3 +293,49 @@ function applyNesI18n() {
 }
 window.applyNesI18n = applyNesI18n;
 loadNesStrings('en').then(applyNesI18n);
+
+// ---------- Phone Back button: stay inside the app ----------
+// Each view change adds one history entry; Back closes an open dialog or email first, then returns to the previous view.
+(function(){
+  const H=window.history; // 'history' is shadowed by the chat history array in chat-utils.js
+  let restoring=false, lastPushed=null, pendingSub=null;
+  window.nesPushBack=function(kind){ try{ H.pushState({nes:'sub',kind:kind,view:window.currentView||null},''); pendingSub=kind; }catch(e){} };
+  window.nesBackConsumed=function(kind){ if(pendingSub===kind){ pendingSub=null; try{ restoring=true; H.back(); }catch(e){ restoring=false; } } };
+  function closeTopOverlay(){
+    const nav=document.getElementById('navigateOverlay'); if(nav){ if(typeof closeNavigate==='function')closeNavigate(); else nav.remove(); return true; }
+    for(const id of ['reply-modal','compose-modal']){ const m=document.getElementById(id); if(m){ m.remove(); return true; } }
+    const dlg=[...document.querySelectorAll('[role="dialog"]')].pop();
+    if(dlg){ const host=dlg.closest('[id$="Overlay"],[id$="-modal"],.modal-overlay')||dlg; host.remove(); return true; }
+    return false;
+  }
+  function wrap(){
+    if(typeof window.showView!=='function' || window.showView._nesBack) return;
+    const orig=window.showView;
+    const wrapped=function(view){
+      const r=orig.apply(this,arguments);
+      if(!restoring && view && view!==lastPushed){ try{ H.pushState({nes:'view',view:view},''); lastPushed=view; }catch(e){} }
+      return r;
+    };
+    wrapped._nesBack=true;
+    window.showView=wrapped;
+    try{ showView=wrapped; }catch(e){}
+    // Label the entry the app opened on, so Back from the next screen returns to it.
+    const first=window.currentView||(function(){try{return localStorage.getItem('nesai_view');}catch(e){return null;}})()||'chat';
+    try{ if(!H.state || H.state.nes!=='view'){ H.replaceState({nes:'view',view:first},''); } lastPushed=first; }catch(e){}
+  }
+  window.addEventListener('popstate',function(ev){
+    if(restoring){ restoring=false; return; }
+    if(pendingSub){
+      const k=pendingSub; pendingSub=null;
+      if(k==='email' && typeof isEmailOpenMobile==='function' && isEmailOpenMobile()){ closeEmailMobile(true); return; }
+    }
+    if(closeTopOverlay()){ try{ H.pushState({nes:'view',view:window.currentView||lastPushed},''); }catch(e){} return; }
+    const st=ev.state;
+    if(st && st.nes==='view' && st.view && st.view!==window.currentView){
+      restoring=true; lastPushed=st.view;
+      try{ window.showView(st.view); } finally { restoring=false; }
+    }
+  });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',wrap); else wrap();
+  setTimeout(wrap,0);
+})();
