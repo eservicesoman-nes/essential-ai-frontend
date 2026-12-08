@@ -578,7 +578,9 @@
     "tabAll": "الكل",
     "tabToday": "اليوم",
     "tabWeek": "هذا الأسبوع",
-    "tabRepeats": "المكررة"
+    "tabRepeats": "المكررة",
+    "tabReceptionist": "موظف الاستقبال",
+    "receptionistTip": "رسالة سجّلها موظف الاستقبال الذكي"
   },
   "team": {
     "members": "أعضاء الفريق",

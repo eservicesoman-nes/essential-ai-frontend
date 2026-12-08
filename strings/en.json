@@ -591,7 +591,9 @@
     "tabAll": "All",
     "tabToday": "Today",
     "tabWeek": "This week",
-    "tabRepeats": "Repeats"
+    "tabRepeats": "Repeats",
+    "tabReceptionist": "Receptionist",
+    "receptionistTip": "Message taken by the AI receptionist"
   },
   "team": {
     "members": "TEAM MEMBERS",
