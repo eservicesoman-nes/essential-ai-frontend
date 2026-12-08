@@ -265,7 +265,7 @@ function showPricing(){
 
       ${annualDiscountPct()!=null?`<div style="text-align:center;margin-top:16px;font-family:var(--mono);font-size:.68rem;color:var(--muted);">${t('ui.bill.annualNote').replace('{pct}',annualDiscountPct())}</div>`:''}
         <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;">${t('ui.bill.apexSuite')}</div>
-        <div class="ph-tiers" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:480px;margin:0 auto;">
+        <div class="ph-tiers" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:720px;margin:0 auto;">
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;">
             <i class="ti ti-headset" style="font-size:24px;color:#7f77dd;display:block;margin-bottom:8px;"></i>
             <div style="font-weight:700;margin-bottom:4px;">Apex Outreach</div>
@@ -277,6 +277,13 @@ function showPricing(){
             <div style="font-weight:700;margin-bottom:4px;">Apex Advisory</div>
             <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-bottom:8px;">${t('ui.bill.apexAdvisoryDesc')}</div>
             <div style="font-size:1.1rem;font-weight:700;color:#f0883e;">+OMR 40${t('ui.bill.perMo')}</div>
+          </div>
+          <div style="background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:16px;text-align:center;opacity:.85;">
+            <i class="ti ti-phone-incoming" style="font-size:24px;color:#3fb950;display:block;margin-bottom:8px;"></i>
+            <div style="font-weight:700;margin-bottom:4px;">NES AI Receptionist</div>
+            <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-bottom:8px;">${t('ui.bill.receptionistDesc')}</div>
+            <div style="font-size:.8rem;font-weight:700;color:#3fb950;">${t('ui.bill.receptionistPrice')}</div>
+            <div style="display:inline-block;margin-top:6px;font-family:var(--mono);font-size:.62rem;padding:2px 8px;border-radius:10px;background:rgba(63,185,80,.12);color:#3fb950;"><i class="ti ti-plug-connected" style="font-size:11px;"></i> ${t('ui.bill.receptionistSoon')}</div>
           </div>
         </div>
       </div>

@@ -763,6 +763,9 @@
       "apexConnectDesc": "Chamada de retorno em 60 s para cada lead",
       "apexOutreachDesc": "Acompanhamento e reativação em 3 dias",
       "apexAdvisoryDesc": "Consultor de voz para o negócio · 100 min/mês · ativação a pedido",
+      "receptionistDesc": "Atende as suas chamadas 24/7 em árabe e inglês · transfere chamadas no horário de expediente · regista mensagens",
+      "receptionistSoon": "Ativação a pedido · requer linha SIP da empresa",
+      "receptionistPrice": "OMR 49/mês · 300 min incluídos",
       "pricesNote": "Todos os preços em Rial Omanense (OMR) · 1 USD ≈ 0,385 OMR · Preços para EAU/KSA/UE disponíveis mediante pedido"
     },
     "mail": {
