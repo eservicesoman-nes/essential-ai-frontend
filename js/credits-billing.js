@@ -283,7 +283,7 @@ function showPricing(){
             <div style="font-weight:700;margin-bottom:4px;">NES AI Receptionist</div>
             <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-bottom:8px;">${t('ui.bill.receptionistDesc')}</div>
             <div style="font-size:.8rem;font-weight:700;color:#3fb950;">${t('ui.bill.receptionistPrice')}</div>
-            <div style="display:inline-block;margin-top:6px;font-family:var(--mono);font-size:.62rem;padding:2px 8px;border-radius:10px;background:rgba(63,185,80,.12);color:#3fb950;"><i class="ti ti-clock" style="font-size:11px;"></i> ${t('ui.bill.receptionistSoon')}</div>
+            <div style="display:inline-block;margin-top:6px;font-family:var(--mono);font-size:.62rem;padding:2px 8px;border-radius:10px;background:rgba(63,185,80,.12);color:#3fb950;"><i class="ti ti-plug-connected" style="font-size:11px;"></i> ${t('ui.bill.receptionistSoon')}</div>
           </div>
         </div>
       </div>
