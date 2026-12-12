@@ -306,9 +306,9 @@ async function loadPartnerFeed(){
     const today=new Date().toDateString();
     const todayItems=(feed||[]).filter(f=>new Date(f.created_at).toDateString()===today);
     if(badge&&todayItems.length>0){badge.textContent=todayItems.length+' NEW';badge.style.display='inline';}
-    if(!feed||feed.length===0){feedEl.innerHTML=`<div style="text-align:center;color:var(--muted);font-size:.72rem;padding:20px;">${t('empty.noFeedItems')}</div>`;return;}
+    if(todayItems.length===0){feedEl.innerHTML=`<div style="text-align:center;color:var(--muted);font-size:.72rem;padding:20px;">${t('feed.noneToday')}</div>`;return;}
     let html='<div style="font-size:.65rem;color:var(--muted);margin-bottom:8px;">'+t('feed.today')+'</div>';
-    html+=feed.map(f=>{
+    html+=todayItems.map(f=>{
       const isAlert=f.tag==='ALERT';
       let tr=f.translations;
       if(typeof tr==='string'){try{tr=JSON.parse(tr);}catch(e){tr=null;}}
@@ -885,11 +885,15 @@ async function loadCeoFeed(){
   try{
     let feedQ=sb.from('ceo_feed').select('id,title,content,tag,type,source_url,created_at,client_id,translations').eq('archived',false).order('created_at',{ascending:false}).limit(20);
     if(userClientId)feedQ=feedQ.or('client_id.eq.'+userClientId+',client_id.is.null');
-    const{data,error}=await feedQ;
+    const{data:allItems,error}=await feedQ;
     const el=document.getElementById('ceoFeedItems');
     if(!el)return;
-    if(error||!data||data.length===0){
-      el.innerHTML='<div style="color:var(--muted);font-family:var(--mono);font-size:.7rem;padding:10px 0;">'+t('feed.empty')+'</div>';
+    // Only today's items (the user's local date); older briefings and intel stay in the database.
+    const todayStr=new Date().toDateString();
+    const data=(allItems||[]).filter(function(it){return new Date(it.created_at).toDateString()===todayStr;});
+    if(error||data.length===0){
+      el.innerHTML='<div style="color:var(--muted);font-family:var(--mono);font-size:.7rem;padding:10px 0;">'+t(error?'feed.empty':'feed.noneToday')+'</div>';
+      const ub=document.getElementById('feedUnreadBadge'); if(ub)ub.style.display='none';
       return;
     }
     const lastRead=localStorage.getItem('nesai_feed_lastread')||'';

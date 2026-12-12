@@ -569,7 +569,8 @@
     "today": "Hoje",
     "earlier": "Anteriores",
     "empty": "Ainda sem dados de inteligência. Volte amanhã depois das 6h.",
-    "new": "NOVOS"
+    "new": "NOVOS",
+    "noneToday": "Ainda não há novidades hoje."
   },
   "leads": {
     "exportCsv": "Exportar CSV",
