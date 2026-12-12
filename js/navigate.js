@@ -76,11 +76,12 @@ function _navGetBias(){
   _navAsked=Date.now();
   try{navigator.geolocation.getCurrentPosition(p=>{_navBias={lat:p.coords.latitude,lon:p.coords.longitude};},()=>{},{maximumAge:600000,timeout:8000,enableHighAccuracy:false});}catch(e){}
 }
-// Photon query: near the user first (box of about 100 km around them), the wider world only if nothing is near.
+// Photon query, always centred on the user's current location (From and To alike):
+// first a box of about 100 km around them; if nothing matches, a box of about 550 km. Never worldwide.
 function _navSuggestParams(q,bias,local,lang){
   const p=new URLSearchParams({q:q,limit:'5',lat:String(bias.lat),lon:String(bias.lon),lang:lang});
-  if(local){const d=1.0;p.set('bbox',[bias.lon-d,bias.lat-d,bias.lon+d,bias.lat+d].map(v=>v.toFixed(4)).join(','));}
-  else p.set('zoom','10');
+  const d=local?1.0:5.0;
+  p.set('bbox',[bias.lon-d,bias.lat-d,bias.lon+d,bias.lat+d].map(v=>v.toFixed(4)).join(','));
   return p;
 }
 function _navLabel(pr){
