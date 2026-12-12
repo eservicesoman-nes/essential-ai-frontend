@@ -1147,6 +1147,10 @@
     "osm": "Sugestões © OpenStreetMap",
     "noResults": "Sem resultados. Pode pesquisar com este texto.",
     "note": "Abre o Google Maps com o seu trajeto.",
-    "close": "Fechar"
+    "close": "Fechar",
+    "offline": "Sem ligação à internet. Ative os dados móveis ou o Wi-Fi para ver sugestões. Pode escrever a morada completa.",
+    "locDenied": "A localização está desligada para esta app. Ative-a nas definições do telemóvel ou do navegador para ver sugestões perto de si.",
+    "locUnavailable": "Não foi possível obter a sua localização. Ative a localização (GPS) para ver sugestões perto de si.",
+    "retry": "Tentar novamente"
   }
 }

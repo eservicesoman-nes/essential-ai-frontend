@@ -1160,6 +1160,10 @@
     "osm": "Suggestions © OpenStreetMap",
     "noResults": "No matches. You can still search with this text.",
     "note": "Opens Google Maps with your route.",
-    "close": "Close"
+    "close": "Close",
+    "offline": "No internet connection. Turn on mobile data or Wi-Fi for suggestions. You can still type the full address.",
+    "locDenied": "Location is off for this app. Turn it on in your phone or browser settings for suggestions near you.",
+    "locUnavailable": "Your location could not be found. Turn on location (GPS) for suggestions near you.",
+    "retry": "Try again"
   }
 }

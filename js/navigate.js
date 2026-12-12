@@ -10,6 +10,7 @@ function buildNavigateUrl(from,to,mode){
 }
 function closeNavigate(){
   document.getElementById('navigateOverlay')?.remove();
+  window.removeEventListener('online',_navNetStatus);window.removeEventListener('offline',_navNetStatus);
   document.removeEventListener('keydown',_navEsc);
 }
 function _navEsc(e){if(e.key==='Escape')closeNavigate();}
@@ -25,6 +26,7 @@ function openNavigate(){
       <div style="font-weight:700;font-size:1rem;display:flex;align-items:center;gap:8px;"><i class="ti ti-route" style="color:var(--nes-blue);"></i>${t('navigate.title')}</div>
       <button type="button" onclick="closeNavigate()" aria-label="${t('navigate.close')}" style="background:none;border:none;color:var(--text);font-size:1.2rem;cursor:pointer;"><i class="ti ti-x"></i></button>
     </div>
+    <div id="navStatus" role="status" aria-live="polite" style="display:none;margin:0 0 10px;padding:9px 11px;border-radius:8px;border:1px solid #d29922;background:rgba(210,153,34,.12);font-size:.75rem;line-height:1.35;"></div>
     <label style="font-size:.72rem;opacity:.7;">${t('navigate.from')}</label>
     <div style="position:relative;margin:4px 0 8px;"><i class="ti ti-current-location" style="position:absolute;inset-inline-start:11px;top:50%;transform:translateY(-50%);color:var(--nes-blue);font-size:1.05rem;pointer-events:none;"></i><input id="navFrom" type="text" maxlength="200" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="navFromList" aria-expanded="false" placeholder="${t('navigate.myLocation')}" style="${inp}padding-inline-start:36px;"><div id="navFromList" class="navSug" role="listbox"></div></div>
     <div style="text-align:center;margin:-2px 0 4px;"><button type="button" onclick="swapNavigate()" aria-label="${t('navigate.swap')}" title="${t('navigate.swap')}" style="background:var(--surface);border:1px solid var(--border);border-radius:50%;width:32px;height:32px;color:var(--nes-blue);cursor:pointer;"><i class="ti ti-arrows-up-down"></i></button></div>
@@ -39,7 +41,7 @@ function openNavigate(){
   ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')goNavigate();});
   document.body.appendChild(ov);
   document.addEventListener('keydown',_navEsc);
-  _navSuggest('navFrom');_navSuggest('navTo');
+  _navSuggest('navFrom');_navSuggest('navTo');_navGetBias(true);_navNetStatus();
   window._navMode='driving';
   setTimeout(()=>document.getElementById('navTo')?.focus(),30);
 }
@@ -69,10 +71,48 @@ function goNavigate(){
 // Debounced (400 ms), min 3 characters, max 5 results, biased to the user's area. If the service is
 // unavailable the list just stays closed and Google Maps searches the typed text as before.
 const NAV_SUGGEST_URL='https://photon.komoot.io/api/';
-let _navBias=null;
-function _navGetBias(){
-  if(_navBias||!navigator.geolocation)return;
-  try{navigator.geolocation.getCurrentPosition(p=>{_navBias={lat:p.coords.latitude,lon:p.coords.longitude};},()=>{},{maximumAge:600000,timeout:4000});}catch(e){}
+let _navBias=null, _navAsked=0, _navLocState='pending';
+// Status line in the panel: no internet, or location off. Typing a full address still works in both cases.
+function _navShowStatus(){
+  const el=document.getElementById('navStatus'); if(!el)return;
+  const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  if(!navigator.onLine){el.innerHTML='<i class="ti ti-wifi-off"></i> '+esc(t('navigate.offline'));el.style.display='block';return;}
+  if(_navLocState==='denied'||_navLocState==='unavailable'){
+    el.innerHTML='<i class="ti ti-map-pin-off"></i> '+esc(t(_navLocState==='denied'?'navigate.locDenied':'navigate.locUnavailable'))
+      +' <button type="button" onclick="_navGetBias(true)" style="margin-inline-start:6px;background:none;border:1px solid var(--border);border-radius:6px;color:var(--text);padding:2px 8px;font-size:.72rem;cursor:pointer;">'+esc(t('navigate.retry'))+'</button>';
+    el.style.display='block';return;
+  }
+  el.style.display='none';el.innerHTML='';
+}
+function _navNetStatus(){
+  window.removeEventListener('online',_navNetStatus);window.removeEventListener('offline',_navNetStatus);
+  window.addEventListener('online',_navNetStatus);window.addEventListener('offline',_navNetStatus);
+  if(navigator.onLine&&!_navBias)_navGetBias(true);
+  _navShowStatus();
+}
+function _navGetBias(force){
+  // Ask for the phone's position when Navigate opens (the browser shows its own permission prompt);
+  // retry from the status line, or after 15 s, if it failed. Suggestions are centred on it.
+  if(_navBias||!navigator.geolocation){if(!navigator.geolocation){_navLocState='unavailable';_navShowStatus();}return;}
+  if(!force&&Date.now()-_navAsked<15000)return;
+  _navAsked=Date.now();
+  try{navigator.geolocation.getCurrentPosition(
+    p=>{_navBias={lat:p.coords.latitude,lon:p.coords.longitude};_navLocState='ok';_navShowStatus();},
+    e=>{_navLocState=(e&&e.code===1)?'denied':'unavailable';_navShowStatus();},
+    {maximumAge:600000,timeout:10000,enableHighAccuracy:false});}catch(e){_navLocState='unavailable';_navShowStatus();}
+}
+// Suggestion search tiers, all centred on the user's current location (Muscat if location is off):
+// about 100 km (local), then about 2,000 km (GCC and neighbours), then worldwide. Results are merged
+// nearest-tier first until there are 5. Distance and travel time come from Google Maps after "Open".
+const NAV_TIERS_KM=[100,2000,null];
+function _navSuggestParams(q,bias,km,lang){
+  const p=new URLSearchParams({q:q,limit:'5',lat:String(bias.lat),lon:String(bias.lon),lang:lang});
+  if(km){
+    const dLat=km/111, dLon=Math.min(180,km/(111*Math.max(0.2,Math.cos(bias.lat*Math.PI/180))));
+    const c=(v,m)=>Math.max(-m,Math.min(m,v));
+    p.set('bbox',[c(bias.lon-dLon,180),c(bias.lat-dLat,90),c(bias.lon+dLon,180),c(bias.lat+dLat,90)].map(v=>v.toFixed(4)).join(','));
+  }
+  return p;
 }
 function _navLabel(pr){
   const name=pr.name||[pr.street,pr.housenumber].filter(Boolean).join(' ');
@@ -85,22 +125,24 @@ function _navSuggest(id){
   let timer=null, ctrl=null, items=[];
   const close=()=>{list.style.display='none';list.innerHTML='';inp.setAttribute('aria-expanded','false');items=[];};
   const pick=(i)=>{const it=items[i];if(!it)return;inp.value=it.sub?it.main+', '+it.sub:it.main;close();inp.focus();};
-  inp.addEventListener('focus',_navGetBias,{once:true});
+  inp.addEventListener('focus',_navGetBias);
   inp.addEventListener('input',()=>{
     clearTimeout(timer); if(ctrl){try{ctrl.abort();}catch(e){}}
     const q=inp.value.trim();
     if(q.length<3){close();return;}
     timer=setTimeout(async()=>{
       ctrl=new AbortController();
-      const p=new URLSearchParams({q:q,limit:'5'});
-      const b=_navBias||{lat:23.588,lon:58.3829}; // default bias: Muscat
-      p.set('lat',String(b.lat));p.set('lon',String(b.lon));
+      const b=_navBias||{lat:23.588,lon:58.3829}; // phone's location, else Muscat
       const lang=(typeof _nesLocale==='string'&&['en','de','fr'].includes(_nesLocale))?_nesLocale:'en';
-      p.set('lang',lang);
       try{
-        const r=await fetch(NAV_SUGGEST_URL+'?'+p.toString(),{signal:ctrl.signal});
-        if(!r.ok)throw new Error('http '+r.status);
-        const d=await r.json();
+        const get=async(km)=>{const r=await fetch(NAV_SUGGEST_URL+'?'+_navSuggestParams(q,b,km,lang).toString(),{signal:ctrl.signal});if(!r.ok)throw new Error('http '+r.status);return r.json();};
+        const seen=new Set(), feats=[];
+        for(const km of NAV_TIERS_KM){
+          const d1=await get(km);
+          for(const f of (d1.features||[])){const pr=f.properties||{};const k=(pr.osm_type||'')+(pr.osm_id||'')+'|'+(pr.name||'')+'|'+(pr.city||pr.country||'');if(!seen.has(k)){seen.add(k);feats.push(f);}}
+          if(feats.length>=5)break;
+        }
+        const d={features:feats.slice(0,5)};
         if(inp.value.trim()!==q)return;
         items=(d.features||[]).map(f=>_navLabel(f.properties||{})).filter(x=>x.main).slice(0,5);
         const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -108,7 +150,7 @@ function _navSuggest(id){
           ? items.map((it,i)=>`<button type="button" role="option" data-i="${i}">${esc(it.main)}${it.sub?`<small>${esc(it.sub)}</small>`:''}</button>`).join('')+`<div class="navSugNote">${esc(t('navigate.osm'))}</div>`
           : `<div class="navSugNote">${esc(t('navigate.noResults'))}</div>`;
         list.style.display='block';inp.setAttribute('aria-expanded','true');
-      }catch(e){ if(e&&e.name!=='AbortError')close(); }
+      }catch(e){ if(e&&e.name!=='AbortError'){close();_navShowStatus();} }
     },400);
   });
   list.addEventListener('mousedown',e=>e.preventDefault()); // keep focus while tapping
