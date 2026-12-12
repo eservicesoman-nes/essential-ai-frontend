@@ -39,7 +39,7 @@ function openNavigate(){
   ov.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')goNavigate();});
   document.body.appendChild(ov);
   document.addEventListener('keydown',_navEsc);
-  _navSuggest('navFrom');_navSuggest('navTo');
+  _navSuggest('navFrom');_navSuggest('navTo');_navGetBias();
   window._navMode='driving';
   setTimeout(()=>document.getElementById('navTo')?.focus(),30);
 }
@@ -69,10 +69,19 @@ function goNavigate(){
 // Debounced (400 ms), min 3 characters, max 5 results, biased to the user's area. If the service is
 // unavailable the list just stays closed and Google Maps searches the typed text as before.
 const NAV_SUGGEST_URL='https://photon.komoot.io/api/';
-let _navBias=null;
+let _navBias=null, _navAsked=0;
 function _navGetBias(){
-  if(_navBias||!navigator.geolocation)return;
-  try{navigator.geolocation.getCurrentPosition(p=>{_navBias={lat:p.coords.latitude,lon:p.coords.longitude};},()=>{},{maximumAge:600000,timeout:4000});}catch(e){}
+  // Ask for the phone's position when Navigate opens (and again later if it failed); suggestions use it.
+  if(_navBias||!navigator.geolocation||Date.now()-_navAsked<15000)return;
+  _navAsked=Date.now();
+  try{navigator.geolocation.getCurrentPosition(p=>{_navBias={lat:p.coords.latitude,lon:p.coords.longitude};},()=>{},{maximumAge:600000,timeout:8000,enableHighAccuracy:false});}catch(e){}
+}
+// Photon query: near the user first (box of about 100 km around them), the wider world only if nothing is near.
+function _navSuggestParams(q,bias,local,lang){
+  const p=new URLSearchParams({q:q,limit:'5',lat:String(bias.lat),lon:String(bias.lon),lang:lang});
+  if(local){const d=1.0;p.set('bbox',[bias.lon-d,bias.lat-d,bias.lon+d,bias.lat+d].map(v=>v.toFixed(4)).join(','));}
+  else p.set('zoom','10');
+  return p;
 }
 function _navLabel(pr){
   const name=pr.name||[pr.street,pr.housenumber].filter(Boolean).join(' ');
@@ -85,22 +94,19 @@ function _navSuggest(id){
   let timer=null, ctrl=null, items=[];
   const close=()=>{list.style.display='none';list.innerHTML='';inp.setAttribute('aria-expanded','false');items=[];};
   const pick=(i)=>{const it=items[i];if(!it)return;inp.value=it.sub?it.main+', '+it.sub:it.main;close();inp.focus();};
-  inp.addEventListener('focus',_navGetBias,{once:true});
+  inp.addEventListener('focus',_navGetBias);
   inp.addEventListener('input',()=>{
     clearTimeout(timer); if(ctrl){try{ctrl.abort();}catch(e){}}
     const q=inp.value.trim();
     if(q.length<3){close();return;}
     timer=setTimeout(async()=>{
       ctrl=new AbortController();
-      const p=new URLSearchParams({q:q,limit:'5'});
-      const b=_navBias||{lat:23.588,lon:58.3829}; // default bias: Muscat
-      p.set('lat',String(b.lat));p.set('lon',String(b.lon));
+      const b=_navBias||{lat:23.588,lon:58.3829}; // phone's location, else Muscat
       const lang=(typeof _nesLocale==='string'&&['en','de','fr'].includes(_nesLocale))?_nesLocale:'en';
-      p.set('lang',lang);
       try{
-        const r=await fetch(NAV_SUGGEST_URL+'?'+p.toString(),{signal:ctrl.signal});
-        if(!r.ok)throw new Error('http '+r.status);
-        const d=await r.json();
+        const get=async(local)=>{const r=await fetch(NAV_SUGGEST_URL+'?'+_navSuggestParams(q,b,local,lang).toString(),{signal:ctrl.signal});if(!r.ok)throw new Error('http '+r.status);return r.json();};
+        let d=await get(true);
+        if(!(d.features||[]).length) d=await get(false);
         if(inp.value.trim()!==q)return;
         items=(d.features||[]).map(f=>_navLabel(f.properties||{})).filter(x=>x.main).slice(0,5);
         const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
