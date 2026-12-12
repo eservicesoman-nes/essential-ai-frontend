@@ -582,7 +582,8 @@
     "today": "Today",
     "earlier": "Earlier",
     "empty": "No intelligence feed data yet. Check back after 6AM tomorrow.",
-    "new": "NEW"
+    "new": "NEW",
+    "noneToday": "Nothing new today yet."
   },
   "leads": {
     "exportCsv": "Export CSV",
