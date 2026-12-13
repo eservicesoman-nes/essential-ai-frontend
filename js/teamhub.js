@@ -211,13 +211,11 @@ async function thLoadUnread() {
 
 // ---------------- shell ----------------
 function thRenderShell() {
-  const legacy = TH.role === 'nesadmin'
-    ? '<a class="th-btn2" href="' + esc(ROCKET_URL) + '" target="_blank" rel="noopener">' + esc(tht('legacy', 'Rocket.Chat (old)')) + '</a>' : '';
   TH.root.innerHTML = '<div class="th">'
     + ((TH.fullHub && TH.weather) ? '<div class="th-card th-wx" id="thWx"><span class="th-cap">' + esc(tht('weatherLoading', 'Weather...')) + '</span></div>' : '')
     + '<div class="th-card th-box">'
     + '<div class="th-top"><div style="display:flex;gap:6px;flex-wrap:wrap" id="thForYou"></div>'
-    + '<div style="display:flex;gap:6px;align-items:center">' + legacy
+    + '<div style="display:flex;gap:6px;align-items:center">'
     + '<button class="th-btn2" onclick="thSelect({type:\'prefs\'})"><i class="ti ti-bell-off"></i> ' + esc(tht('quietHours', 'Quiet hours')) + '</button></div></div>'
     + '<div class="th-grid" id="thGrid"><nav class="th-side" id="thSide"></nav><section class="th-main" id="thMain"></section><aside class="th-rail" id="thRail"></aside></div>'
     + '</div></div>';
