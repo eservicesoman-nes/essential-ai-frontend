@@ -162,6 +162,7 @@ async function loadInboxEmails(clientId){
     const res=await fetch(API_URL+'/api/email/inbox/'+clientId,{headers:{'Authorization':'Bearer '+session.access_token}});
     const data=await res.json();
     const emails=data.emails||[];
+    window._inboxHasMore=data.has_more||null;window._inboxOffset=20;window._inboxFilter='all';
     const el=document.getElementById('emailList');
     if(!el)return;
     const colors=['#409cff','#3fb950','#7f77dd','#d29922','#f85149'];
@@ -242,7 +243,39 @@ function renderEmailList(emails){
         <button onclick="event.stopPropagation();deleteEmail(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;padding:2px 4px;font-size:.65rem;flex-shrink:0;" title="${t('common.delete')}"><i class="ti ti-trash"></i></button>
       </div>
     </div>`;
-  }).join('');
+  }).join('')+_loadOlderBtn();
+}
+
+// "Load older" button: only when the server reported more mail for the account(s) being shown.
+function _loadOlderBtn(){
+  const hm=window._inboxHasMore;if(!hm)return '';
+  const f=window._inboxFilter||'all';
+  const more=f==='all'?Object.keys(hm).some(function(k){return hm[k];}):!!hm[f];
+  if(!more)return '';
+  return '<div style="padding:12px;text-align:center;"><button id="loadOlderBtn" onclick="loadOlderEmails()" style="padding:7px 16px;border-radius:8px;border:0.5px solid var(--border);background:var(--surface);color:var(--nes-blue);cursor:pointer;font-size:.7rem;font-family:var(--mono);">'+t('ui.mail.loadOlder')+'</button></div>';
+}
+
+async function loadOlderEmails(){
+  const cid=window._inboxClientId||window._clientId;
+  const btn=document.getElementById('loadOlderBtn');
+  if(btn){btn.disabled=true;btn.textContent=t('ui.mail.loadingOlder');}
+  try{
+    const off=window._inboxOffset||20;
+    const res=await fetch(API_URL+'/api/email/inbox/'+cid+'?offset='+off,{headers:{'Authorization':'Bearer '+session.access_token}});
+    if(!res.ok)throw new Error('http '+res.status);
+    const data=await res.json();
+    const have=new Set((window._inboxEmails||[]).map(function(e){return e.account_email+'|'+e.uid;}));
+    const add=(data.emails||[]).filter(function(e){return !have.has(e.account_email+'|'+e.uid);});
+    window._inboxEmails=(window._inboxEmails||[]).concat(add).sort(function(a,b){return new Date(b.received_at)-new Date(a.received_at);});
+    window._inboxHasMore=data.has_more||null;
+    window._inboxOffset=off+20;
+    const f=window._inboxFilter||'all';
+    const list=f==='all'?window._inboxEmails:window._inboxEmails.filter(function(e){return e.account_email===f;});
+    renderEmailList(list);
+  }catch(e){
+    if(btn){btn.disabled=false;btn.textContent=t('ui.mail.loadOlder');}
+    showToast(t('ui.mail.loadOlderFailed'));
+  }
 }
 
 async function deleteEmail(idx) {
@@ -344,6 +377,7 @@ function filterInbox(acct,btn){
     b.style.background='var(--surface)';b.style.color='var(--muted)';b.style.border='0.5px solid var(--border)';
   });
   btn.style.background='var(--nes-blue)';btn.style.color='#fff';btn.style.border='none';
+  window._inboxFilter=acct;
   const emails=window._inboxEmails||[];
   const filtered=acct==='all'?emails:emails.filter(e=>e.account_email===acct);
   renderEmailList(filtered);
