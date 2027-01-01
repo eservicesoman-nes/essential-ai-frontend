@@ -46,7 +46,7 @@ async function crmApi(method, path, body) {
   const r = await fetch(API_URL + '/api/crm' + path + (CRM && CRM.client ? '?client_id=' + encodeURIComponent(CRM.client) : ''), opts);
   let j = {};
   try { j = await r.json(); } catch (e) {}
-  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  if (!r.ok) throw Object.assign(new Error(j.error || ('HTTP ' + r.status)), { status: r.status });
   return j;
 }
 function crmErr(e) { showToast('❌ ' + crt('error', 'Something went wrong') + ': ' + ((e && e.message) || e)); }
@@ -146,14 +146,16 @@ async function crmShowOffer() {
     <div class="crm-demo"><p>${esc(crt('sample', 'Sample'))}</p><div>${col('new', card('Seeb Motors', 'OMR 600', 'Maha', crt('today', 'Today'), '#d29922'))}${col('contacted', card('Batinah Foods', 'OMR 1,200', 'Maha', crt('overdue', 'Overdue'), '#f85149') + card('Ruwi Trading', 'OMR 900', 'Yusuf', crt('noNext', 'No next step'), '#f85149'))}${col('offer_sent', card('Muttrah Hotel', 'OMR 3,400', 'Yusuf', crt('sampleNext', 'Follow up'), 'var(--crm-blue,var(--nes-blue))'))}${col('won', card('Sohar Dental', 'OMR 1,800', 'Maha', crmStage('won'), '#3fb950'))}</div></div></section>`;
   const ask = document.getElementById('crmAsk');
   const sent = () => { ask.innerHTML = `<div class="crm-sec" role="status" style="border-color:#3fb950;font-size:.9rem"><b>${esc(crt('askSent', 'Request sent'))}</b>${esc(crt('askSentText', 'NES will contact you to switch it on.'))}</div>`; };
+  // 409 = NES switched the CRM on while this page was open: open the CRM instead of showing an error.
+  const nowOn = (e) => { if (e.status !== 409) return false; window.clientModules = { ...window.clientModules, crm: true }; if (document.body.contains(ask)) showLeadsPage(); return true; };
   let o;
-  try { o = await crmApi('GET', '/offer'); } catch (e) { ask.innerHTML = `<p style="color:#f85149">${esc(crt('error', 'Something went wrong'))}</p>`; return; }
+  try { o = await crmApi('GET', '/offer'); } catch (e) { if (nowOn(e)) return; ask.innerHTML = `<p style="color:#f85149">${esc(crt('error', 'Something went wrong'))}</p>`; return; }
   if (o.requested) return sent();
   ask.innerHTML = `${o.price ? `<p style="margin-bottom:14px"><b style="font-size:1.5rem;color:var(--text)">${esc(o.currency)} ${esc(o.price)}</b> ${esc(crt('perMonth', 'a month + VAT, for all users in your plan'))}</p>` : ''}<button class="crm-btn pri" style="min-height:46px;padding:0 24px;font-size:.95rem">${esc(crt('ask', 'Ask for upgrade'))}</button>`;
   const btn = ask.querySelector('button');
   btn.onclick = async () => {
     btn.disabled = true;
-    try { await crmApi('POST', '/offer/request', {}); sent(); } catch (e) { btn.disabled = false; crmErr(e); }
+    try { await crmApi('POST', '/offer/request', {}); sent(); } catch (e) { if (nowOn(e)) return; btn.disabled = false; crmErr(e); }
   };
 }
 
@@ -250,7 +252,7 @@ function crmRender() {
       ${card('unassigned', s.unassigned, tabs.unassigned, '#d29922')}${card('nonext', s.no_next_step, tabs.nonext, '#f85149')}${card('finished', s.won, crmStage('won'), '#3fb950')}
     </div>
     <div class="crm-row crm-tabs">${board ? '' : Object.keys(tabs).map((k) => `<button class="crm-btn ${CRM.tab === k ? 'on' : ''}" data-crm="tab:${k}" aria-pressed="${CRM.tab === k}">${esc(tabs[k])}</button>`).join('')}<span class="crm-row" style="margin-inline-start:auto">${tools}</span></div>
-    <div class="crm-row">${times.length ? times.map((v) => chip('t:' + v, v, '#8f7ff5')).join('') + gap : ''}${Object.keys(CRM_LEVELS).map((k) => chip(k, crmLevel(k), CRM_LEVELS[k])).join('')}${gap}${[['today', t('leads.tabToday')], ['week', t('leads.tabWeek')], ['repeats', t('leads.tabRepeats')], ['reception', t('leads.tabReceptionist', 'Receptionist')], ['high', t('leadsKpi.highValue')]].map((x) => chip('x:' + x[0], x[1], '#8f7ff5')).join('')}</div>
+    <div class="crm-row">${times.length ? times.map((v) => chip('t:' + v, v, '#8f7ff5')).join('') + gap : ''}${Object.keys(CRM_LEVELS).map((k) => chip(k, crmLevel(k), CRM_LEVELS[k])).join('')}${gap}${[['today', t('leads.tabToday')], ['week', t('leads.tabWeek')], ['repeats', t('leads.tabRepeats')], ['reception', t('leads.tabReceptionist', 'Receptionist')], ['high', crt('keyIndustries', 'Key industries')]].map((x) => chip('x:' + x[0], x[1], '#8f7ff5')).join('')}</div>
     <div class="crm-row">
       <input class="crm-in" id="crmQ" style="flex:1 1 220px" aria-label="${esc(crt('search', 'Search name, phone, email or company'))}" placeholder="${esc(crt('search', 'Search name, phone, email or company'))}" value="${esc(CRM.q)}">
       <select class="crm-in" data-crm-f="owner" aria-label="${esc(crt('owner', 'Owner'))}">${opt('', crt('anyOwner', 'Any owner'), CRM.owner)}${CRM.team.map((u) => opt(u.id, u.name, CRM.owner)).join('')}</select>
@@ -272,7 +274,7 @@ function crmRows() {
       const col = list.filter((l) => l.stage === k);
       const sum = col.reduce((a, l) => a + Number(l.deal_value || 0), 0);
       return `<section class="crm-col"><h3 style="border-color:${CRM_COLORS[k]}"><span>${esc(crmStage(k))}</span><span>${col.length}</span></h3><div class="crm-sub" style="margin:-4px 0 8px">${esc(crmMoney(sum))}</div>
-        ${col.map((l) => `<button class="crm-bc" data-crm="open:${l.id}"><b>${esc(l.name || l.phone || '—')}</b>${l.company ? `<div class="crm-sub">${esc(l.company)}</div>` : ''}<div style="margin:5px 0">${l.deal_value != null ? esc(crmMoney(l.deal_value)) : ''}</div><div class="crm-sub" style="margin-bottom:5px">${esc(crmWho(l.owner_id))}</div>${next(l)}</button>`).join('')}</section>`;
+        ${col.map((l) => `<button class="crm-bc" data-crm="open:${l.id}"><b>${esc(l.name || l.phone || '—')}</b>${l.company ? `<div class="crm-sub">${esc(l.company)}</div>` : ''}<div class="crm-row" style="margin:5px 0">${l.deal_value != null ? `<span>${esc(crmMoney(l.deal_value))}</span>` : ''}${l.temperature ? level(l) : ''}</div><div class="crm-sub" style="margin-bottom:5px">${esc(crmWho(l.owner_id))}</div>${next(l)}</button>`).join('')}</section>`;
     }).join('')}</div>`;
   }
   if (!list.length) return `<div class="crm-tw"><div class="crm-empty">${esc(crt('none', 'No leads match.'))}</div></div>`;
@@ -366,7 +368,7 @@ function crmPanel() {
 
 function crmDanger(l, p) {
   if (p.mode === 'delete') {
-    return `<div class="crm-sec" style="border-color:#f85149"><h3 style="color:#f85149">${esc(crt('delTitle', 'Delete this lead for good?'))}</h3>
+    return `<div class="crm-sec" style="border-color:#f85149"><h3 style="color:#f85149">${esc(crt('delTitle', 'Delete {name} for good?').replace('{name}', () => l.name || l.phone || '—'))}</h3>
       <div style="font-size:.8rem;line-height:1.55">${esc(crt('delText', 'The lead, its notes, tasks and history are removed and cannot be brought back. Call and booking records are kept. If you only want it out of the way, archive it.'))}</div>
       <label style="display:flex;gap:8px;align-items:center;font-size:.8rem"><input type="checkbox" id="crmSure" style="width:18px;height:18px"> ${esc(crt('delSure', 'I understand this cannot be undone'))}</label>
       <div class="crm-row"><button class="crm-btn bad" id="crmDelGo" data-crm="deleteGo" disabled>${esc(crt('delGo', 'Delete for good'))}</button>
