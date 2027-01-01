@@ -49,7 +49,7 @@
     });
     html += '</div>';
 
-    const flats = items.filter(i => i.unit === 'flat');
+    const flats = items.filter(i => i.unit === 'flat' && i.module_key !== 'apex_advisory'); // Adam is NES-only
     html += '<div style="font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-bottom:6px;">' + esc(ct('modules', 'Modules')) + '</div>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px;margin-bottom:12px;">';
     flats.forEach(i => {

@@ -145,7 +145,8 @@ function renderClientDetail(c,colors,textColors,idx){
     ['ti-phone','apex_connect','Apex Connect','60-sec callback on new lead'],
     ['ti-brand-whatsapp','whatsapp_alerts','WhatsApp Alerts','Lead + team alerts'],
     ['ti-mail','email_notifications','Email Notifications','Lead emails to team'],
-    ['ti-phone-call','apex_advisory','Apex Advisory','Enterprise voice consultant'],
+    ...(c.id===NES_OWN_CLIENT_ID?[['ti-phone-call','apex_advisory','Apex Advisory','Enterprise voice consultant (Adam, NES only)']]:[]),
+    ['ti-address-book','crm','Sales CRM','Paid add-on: stages, owner, tasks, deal value'],
     ['ti-headset','apex_outreach','Apex Outreach','3-day follow-up calls'],
     ['deen-custom','islam360','Deen NES AI','Islamic companion · Quran · Hadith'],
   ];
@@ -304,7 +305,7 @@ function renderClientDetail(c,colors,textColors,idx){
               ['AI Voice Number (Twilio)','twilio_number'],
               ['AI Voice Assistant (Sara)','sara_assistant_id'],
               ['AI Voice Assistant (Layla)','layla_assistant_id'],
-              ['AI Voice Assistant (Adam)','adam_assistant_id'],
+              ...(c.id===NES_OWN_CLIENT_ID?[['AI Voice Assistant (Adam)','adam_assistant_id']]:[]),
               ['Appointment Booking Link','calcom_link'],
               ['Callback Delay (mins)','callback_delay'],
             ].map(([lbl,key])=>`
@@ -346,7 +347,7 @@ function renderClientDetail(c,colors,textColors,idx){
           ${userRole==='nesadmin'?transferAdminBox(c):''}
           ${userRole==='nesadmin'?leadAutoCallBox(c):''}
 
-          <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin:20px 0 8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-language" style="margin-inline-end:5px;"></i>VOICE &amp; REGION — controls what language Sara/Adam/Layla listen for and how calls open/close</div>
+          <div style="font-family:var(--mono);font-size:.65rem;color:var(--nes-blue);font-weight:800;margin:20px 0 8px;padding:6px 10px;background:#0c1f35;border-radius:6px;border:1px solid #1a3a6e;"><i class="ti ti-language" style="margin-inline-end:5px;"></i>VOICE &amp; REGION — controls what language ${c.id===NES_OWN_CLIENT_ID?'Sara/Adam/Layla':'Sara/Layla'} listen for and how calls open/close</div>
           <div class="creds-grid">
             ${[
               ['Primary Language','primary_language'],
@@ -746,7 +747,7 @@ function leadAutoCallBox(c){
       <input type="checkbox" id="lfAuto_${c.id}" ${c.lead_form_auto_call===true?'checked':''} style="width:16px;height:16px;">
       <label for="lfAuto_${c.id}" style="font-size:.8rem;cursor:pointer;">Call all website form leads automatically (Sara within about 1 minute)</label>
     </div>
-    <div style="font-size:.65rem;color:var(--muted);">Off: leads wait in Leads for a manual Sara call. Government, Aviation and Ports leads are always called automatically by Adam (if the plan includes Adam).</div>
+    <div style="font-size:.65rem;color:var(--muted);">Off: leads wait in Leads for a manual Sara call.${c.id===NES_OWN_CLIENT_ID?' Government, Aviation and Ports leads are always called automatically by Adam.':''}</div>
     <button class="form-submit" style="margin-top:10px;" onclick="saveLeadAutoCall('${c.id}',this)"><i class="ti ti-device-floppy"></i> Save Auto-call</button>
   </div>`;
 }

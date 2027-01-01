@@ -264,6 +264,8 @@ function setupNavForRole(){
   const leadsNav=document.querySelector('[data-view="leads"]');
   const commandNav=document.querySelector('[data-view="command"]');
 
+  const adamNav=document.getElementById('adamTopupNav');
+  if(adamNav)adamNav.style.display=userClientId===NES_OWN_CLIENT_ID?'flex':'none';
   if(userClientId){
     intel.style.display='block';
     if(userRole==='ceo'||userRole==='nesadmin'||userRole==='nes_partner'){

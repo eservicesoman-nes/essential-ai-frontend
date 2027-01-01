@@ -762,7 +762,6 @@
       "apexSuite": "Apex Suite — Agentes de voz IA",
       "apexConnectDesc": "Chamada de retorno em 60 s para cada lead",
       "apexOutreachDesc": "Acompanhamento e reativação em 3 dias",
-      "apexAdvisoryDesc": "Consultor de voz para o negócio · 100 min/mês · ativação a pedido",
       "receptionistDesc": "Atende as suas chamadas 24/7 em árabe e inglês · transfere chamadas no horário de expediente · regista mensagens",
       "receptionistSoon": "Ativação a pedido · requer linha SIP da empresa",
       "receptionistPrice": "OMR 49/mês · 300 min incluídos",
@@ -1062,7 +1061,8 @@
       "email_notifications": "Notificações por email",
       "apex_outreach": "Apex Outreach",
       "apex_advisory": "Apex Advisory",
-      "islam360": "Deen NES AI"
+      "islam360": "Deen NES AI",
+      "crm": "CRM de Vendas"
     },
     "sendConfirm": "Enviar esta proposta ao cliente? O titular da conta vê-la-á na página de Planos durante 14 dias.",
     "sent": "Proposta enviada ao cliente",
