@@ -326,6 +326,9 @@ function setupNavForRole(){
       if((curView==='ceo' && !hasTierModule(TIER_PLANS,'ceo_dashboard')) || (curView==='intel' && !hasTierModule(TIER_PLANS,'intel_feed'))){
         try{ localStorage.setItem('nesai_view','chat'); }catch(e){}
         showView('chat');
+      } else if(currentView==='leads' && typeof crmEnabled==='function' && crmEnabled() && !document.getElementById('crm')){
+        // The Leads page may have opened before the modules were known; show the CRM one.
+        showLeadsPage();
       } else if(curView==='ceo' && userRole!=='nesadmin' && String(window.clientPlan||'').toLowerCase()==='presence' && (window.clientTierOverrides||{}).ceo_dashboard!=='on'){
         // The start view may have drawn the full dashboard before the plan was known; show the lite one.
         showCEOLite();

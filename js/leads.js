@@ -2,12 +2,13 @@
 // 8 functions, zero logic changes
 
 async function showLeadsPage(){
+  if(typeof crmEnabled==='function'&&crmEnabled())return showCrmPage();
   const mc=document.getElementById('mainContent');
   mc.style.overflow='auto';
   mc.innerHTML=`
     <div style="padding-block:11px;padding-inline-end:var(--header-clearance);padding-inline-start:60px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
       <div><div style="font-family:var(--mono);font-size:.8rem;color:var(--nes-blue);font-weight:800;">${t('sectionTitle.leads')}</div><div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);" id="leadsSubtitle">${t('common.loading')}</div></div>
-      <button onclick="exportLeads()" style="font-size:.7rem;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--mono);display:flex;align-items:center;gap:5px;"><i class="ti ti-download" style="font-size:13px"></i> ${t('leads.exportCsv')}</button>
+      ${canExportLeads()?`<button onclick="exportLeads()" style="font-size:.7rem;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--mono);display:flex;align-items:center;gap:5px;"><i class="ti ti-download" style="font-size:13px"></i> ${t('leads.exportCsv')}</button>`:''}
     </div>
     <div class="page scrollable" id="leadsContent"><div style="text-align:center;padding:40px;color:var(--muted);font-family:var(--mono);font-size:.8rem;">${t('loading.leads')}</div></div>`;
   try{
@@ -128,6 +129,7 @@ function filterLeads(filter,btn){
 }
 
 function exportLeads(){
+  if(!canExportLeads())return;
   const leads=window._allLeads||[];
   const csv=['Name,Email,Phone,Industry,Country,Message,Date',...leads.map(l=>`"${l.name||''} ","${l.email||''} ","${l.phone||''} ","${l.industry||''} ","${l.country||''} ","${(l.message||'').replace(/"/g,"'")}" ,"${l.created_at||''} "`)].join('\n');
   const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download='nes-leads-'+new Date().toISOString().split('T')[0]+'.csv';a.click();

@@ -420,7 +420,7 @@ async function showCEODashboard(){
   });
   const hotLeads=leads.filter(l=>['Government','Ports & Customs','Aviation & Airports'].includes(l.industry)).length;
   const fortyEightHrsAgo=new Date(Date.now()-48*60*60*1000).toISOString();
-  const uncontacted=leads.filter(l=>l.created_at<fortyEightHrsAgo&&l.status!=='contacted').length;
+  const uncontacted=leads.filter(l=>l.created_at<fortyEightHrsAgo&&['','new','manual_call'].includes((l.status||'').toLowerCase())).length;
   const colors=['var(--nes-blue)','#7f77dd','#3fb950','#d29922','#484f58'];
   const geoRows=Object.entries(countries).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([c,n],i)=>`
     <div class="geo-row"><div class="geo-name">${t('ui.country.'+c,c)}</div><div class="geo-track"><div class="geo-fill" style="width:${Math.round(n/(leads.length||1)*100)||0}%;background:${colors[i%5]};box-shadow:0 0 4px ${colors[i%5]}"></div></div><div class="geo-n">${n}</div></div>`).join('');
@@ -543,6 +543,7 @@ async function showCEODashboard(){
         </div>`:''}
         ${(userRole==='ceo'||userRole==='nesadmin'||userRole==='nes_partner')?`
         <div class="row2">
+          ${typeof crmEnabled==='function'&&crmEnabled()?crmDashSlot():`
           <div class="dash-card">
             <div class="dc-title">${t('ceoDashboardSection.leadPipeline')}</div>
             <div class="pipe-track">
@@ -557,7 +558,7 @@ async function showCEODashboard(){
               <div class="pipe-item"><div class="pipe-dot" style="background:#3fb950;box-shadow:0 0 3px #3fb950"></div>${t('ceoDashboardSection.qualified')} <span class="pipe-num">${stageCounts.qualified}</span></div>
               <div class="pipe-item"><div class="pipe-dot" style="background:#484f58"></div>${t('ceoDashboardSection.closed')} <span class="pipe-num">${stageCounts.closed}</span></div>
             </div>
-          </div>
+          </div>`}
           <div class="dash-card">
             <div class="dc-title">${t('ceoDashboardSection.leadGeography')}</div>
             ${geoRows||`<div style="color:var(--muted);font-family:var(--mono);font-size:.75rem;">${t('empty.noLeadsDashboard')}</div>`}
