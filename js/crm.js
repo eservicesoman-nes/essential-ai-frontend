@@ -15,6 +15,15 @@ function crmEnabled() {
 // Export and delete are for the CEO, managers and nesadmin only, as in the database rules (also used by the standard Leads page).
 function canExportLeads() { return ['ceo', 'manager', 'nesadmin'].includes(userRole); }
 
+// Menu name: "Leads & CRM" for people who can open or ask for the CRM, plain "Leads" for everyone else.
+function crmNavLabel() {
+  const el = document.querySelector('[data-view="leads"] [data-i18n]');
+  if (!el) return;
+  const key = crmEnabled() || canExportLeads() ? 'crm.nav' : 'nav.leads';
+  el.setAttribute('data-i18n', key);
+  el.textContent = key === 'crm.nav' ? crt('nav', 'Leads & CRM') : t(key);
+}
+
 function crt(key, fallback) { return t('crm.' + key, fallback); }
 function crmStage(s) { return crt('stage_' + s, { new: 'New', contacted: 'Contacted', qualified: 'Qualified', offer_sent: 'Offer sent', won: 'Won', lost: 'Lost' }[s] || s); }
 function crmLevel(s) { return crt('level_' + s, { hot: 'Hot', warm: 'Warm', cold: 'Cold' }[s] || s); }
@@ -392,7 +401,7 @@ async function crmSave(fn, msg) {
     return true;
   } catch (e) { crmErr(e); if (CRM.panel) crmPanel(); return false; } finally { CRM.busy = false; }
 }
-function crmPatch(patch) { return crmSave(() => crmApi('PATCH', '/leads/' + CRM.panel.id, patch), crt('saved', 'Saved')); }
+function crmPatch(patch) { return crmSave(() => crmApi('PATCH', '/leads/' + CRM.panel.id, patch), crt('saved', 'Saved') + (patch.stage ? ': ' + crmStage(patch.stage) : '')); }
 function crmAdd(row) {
   return crmSave(async () => {
     await crmApi('POST', '/leads/' + CRM.panel.id + '/activities', row);
