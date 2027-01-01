@@ -254,6 +254,8 @@ async function loadNesStrings(locale) {
   }
   // Re-translate anything drawn while the language files were still loading
   if (typeof applyNesI18n === 'function') applyNesI18n();
+  const recent = document.getElementById('recentChats');
+  if (recent && recent.childElementCount && typeof loadRecentChats === 'function') loadRecentChats();
 }
 // Tells the AI to answer only in the language selected in the app (all chats)
 function aiLangDirective(){
