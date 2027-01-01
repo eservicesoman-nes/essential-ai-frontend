@@ -43,33 +43,36 @@ async function crmApi(method, path, body) {
 function crmErr(e) { showToast('❌ ' + crt('error', 'Something went wrong') + ': ' + ((e && e.message) || e)); }
 
 const CRM_CSS = `
-.crm{display:flex;flex-direction:column;gap:12px;color:var(--text)}
-.crm-row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
-.crm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
-.crm-card{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px 13px;text-align:start;color:var(--muted);font:inherit;font-size:.76rem;cursor:pointer}
+.crm{display:flex;flex-direction:column;gap:16px;color:var(--text)}
+.crm-row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.crm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.crm-card{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:14px 18px;text-align:start;color:var(--text);font:inherit;font-size:.88rem;cursor:pointer}
 .crm-card:hover{border-color:var(--nes-blue)}
-.crm-card b{display:block;font-size:1.4rem;line-height:1.2;color:var(--text)}
-.crm-btn{min-height:34px;padding:0 13px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text);font:600 .78rem var(--ui);cursor:pointer}
+.crm-card b{display:block;font-size:1.75rem;line-height:1.25;color:var(--text)}
+.crm-btn{min-height:38px;padding:0 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--text);font:600 .84rem var(--ui);cursor:pointer}
+.crm-tabs .crm-btn:not(.on){border-color:color-mix(in srgb,var(--nes-blue) 45%,transparent);color:var(--nes-blue)}
 .crm-btn:hover{border-color:var(--nes-blue)}
 .crm-btn.on,.crm-btn.pri{background:#1a56db;border-color:#1a56db;color:#fff}
 .crm-btn.bad{border-color:#f85149;color:#f85149}
 .crm-btn:disabled{opacity:.5;cursor:not-allowed}
-.crm-chip{--c:var(--nes-blue);min-height:32px;padding:0 13px;border-radius:17px;border:1px solid var(--c);background:transparent;color:var(--c);font:700 .76rem var(--ui);cursor:pointer}
+.crm-chip{--c:var(--nes-blue);min-height:38px;padding:0 15px;border-radius:19px;border:1px solid color-mix(in srgb,var(--c) 75%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c);font:700 .84rem var(--ui);cursor:pointer}
+.crm-chip b{color:var(--text);margin-inline-start:5px}.crm-chip.on b{color:inherit}.crm-chip:hover{box-shadow:0 0 9px color-mix(in srgb,var(--c) 45%,transparent)}
+.crm-div{width:1px;height:24px;background:var(--border2);margin:0 4px}
 .crm-chip.on{background:var(--c);color:#0a0e2a}
-.crm-in{box-sizing:border-box;min-height:36px;background:var(--card2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:0 10px;font:500 .8rem var(--ui);max-width:100%}
+.crm-in{box-sizing:border-box;min-height:40px;background:var(--card2);border:1px solid var(--border);border-radius:7px;color:var(--text);padding:0 10px;font:500 .86rem var(--ui);max-width:100%}
 textarea.crm-in{padding:8px 10px;width:100%;resize:vertical}
 .crm-tw{overflow-x:auto;background:var(--card);border:1px solid var(--border);border-radius:10px}
-.crm-t{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;font-size:.8rem}
-.crm-t th{padding:9px 12px;text-align:start;font-size:.7rem;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600}
-.crm-t td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.crm-t{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;font-size:.9rem}
+.crm-t th{padding:14px 18px;text-align:start;font-size:.82rem;color:var(--muted);border-bottom:1px solid var(--border);font-weight:600}
+.crm-t td{padding:16px 18px;border-bottom:1px solid var(--border);vertical-align:middle}
 .crm-t tr:last-child td{border-bottom:0}
 .crm-t tbody tr{cursor:pointer}.crm-t tbody tr:hover{background:var(--accent-lo)}
-.crm-nm{background:none;border:0;padding:0;font:700 .84rem var(--ui);color:var(--text);cursor:pointer;text-align:start}
+.crm-nm{background:none;border:0;padding:0;font:700 .95rem var(--ui);color:var(--text);cursor:pointer;text-align:start}
 .crm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d29922;margin-inline-end:6px}
 .crm-sara{border-color:#3fb950;color:#3fb950}
-.crm-sub{font-size:.72rem;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
-.crm-pill{display:inline-block;padding:2px 10px;border-radius:12px;border:1px solid;font-size:.72rem;font-weight:700}
-.crm-bars{display:flex;gap:4px}.crm-bars i{width:17px;height:6px;border-radius:3px;background:var(--border2)}.crm-bars i.on{background:#3fb950}
+.crm-sub{font-size:.8rem;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.crm-pill{display:inline-block;padding:5px 13px;border-radius:16px;border:1px solid;font-size:.82rem;font-weight:700;background:color-mix(in srgb,currentColor 12%,transparent);box-shadow:0 0 7px color-mix(in srgb,currentColor 35%,transparent)}
+.crm-bars{display:flex;gap:6px}.crm-bars i{width:22px;height:7px;border-radius:4px;background:var(--border2)}.crm-bars i.on{background:#3fb950;box-shadow:0 0 6px rgba(63,185,80,.6)}
 .crm-empty{padding:30px 14px;text-align:center;color:var(--muted);font-size:.82rem}
 .crm-board{display:grid;grid-template-columns:repeat(6,minmax(165px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;align-items:start}
 .crm-col h3{margin:0 0 8px;padding-top:8px;border-top:3px solid;font-size:.82rem;display:flex;justify-content:space-between}
@@ -85,6 +88,17 @@ textarea.crm-in{padding:8px 10px;width:100%;resize:vertical}
 .crm-a>i{color:var(--nes-blue);font-size:1rem;padding-top:1px}
 .crm-a div{overflow-wrap:anywhere}
 .crm button:focus-visible,.crm-pn button:focus-visible,.crm .crm-in:focus-visible,.crm-pn .crm-in:focus-visible{outline:2px solid var(--nes-blue);outline-offset:1px}
+.crm-nav{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+.crm-nav button{min-height:44px;padding:0 18px;background:none;border:0;border-bottom:3px solid transparent;color:var(--muted);font:700 .95rem var(--ui);cursor:pointer}
+.crm-nav button.on{color:var(--nes-blue);border-color:var(--nes-blue)}
+.crm-offer{display:flex;flex-wrap:wrap;gap:32px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:clamp(18px,3vw,34px)}
+.crm-offer>div{display:flex;flex-direction:column;gap:16px;min-width:0}
+.crm-offer h2{margin:0;font-size:1.6rem;line-height:1.25}.crm-offer p{margin:0;font-size:.92rem;line-height:1.6;color:var(--muted)}
+.crm-offer ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;font-size:.92rem;line-height:1.5}
+.crm-offer li{display:flex;gap:10px}.crm-offer li i{color:#3fb950;font-size:1.15rem;padding-top:1px}.crm-offer li span span{display:block;color:var(--muted)}
+.crm-demo{flex:1.35 1 440px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px}
+.crm-demo>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;align-items:start}
+.crm-demo h3{margin:0 0 8px;padding-top:7px;border-top:3px solid;font-size:.84rem}
 @media (max-width:900px){.crm-btn,.crm-chip,.crm-in{min-height:42px}}
 `;
 
@@ -103,11 +117,40 @@ async function crmCompanyPicker(current) {
   slot.innerHTML = `<select class="crm-in" id="crmCompanySel" aria-label="${esc(crt('company', 'Company'))}"><option value="">${esc(crt('allCompanies', 'All companies (leads only)'))}</option>${data.map((c) => `<option value="${esc(c.id)}" ${c.id === current ? 'selected' : ''}>CRM: ${esc(c.name)}</option>`).join('')}</select>`;
 }
 
+// ---------- the locked Sales CRM tab, for companies that do not have it ----------
+function crmOfferTabs(on) {
+  if (!['ceo', 'manager'].includes(userRole) || !userClientId) return '';
+  return `<div class="crm-nav"><button class="${on ? '' : 'on'}" onclick="showLeadsPage()" ${on ? '' : 'aria-current="page"'}>${esc(crt('tabLeads', 'Leads'))}</button><button class="${on ? 'on' : ''}" onclick="crmShowOffer()" ${on ? 'aria-current="page"' : ''}>${esc(crt('salesCrm', 'Sales CRM'))} <i class="ti ti-lock"></i></button></div>`;
+}
+async function crmShowOffer() {
+  const el = document.getElementById('leadsContent');
+  if (!el) return;
+  const card = (name, value, who, next, color) => `<div class="crm-bc" style="cursor:default"><b>${esc(name)}</b><div style="margin:4px 0">${esc(value)}</div><div class="crm-sub">${esc(who)}</div><div style="font-weight:700;color:${color};margin-top:4px">${esc(next)}</div></div>`;
+  const col = (k, cards) => `<div><h3 style="border-color:${CRM_COLORS[k]}">${esc(crmStage(k))}</h3>${cards}</div>`;
+  const good = (a, b) => `<li><i class="ti ti-check"></i><span><b>${esc(a)}</b><span>${esc(b)}</span></span></li>`;
+  el.innerHTML = `${crmOfferTabs(true)}<section class="crm-offer"><div dir="auto" style="flex:1 1 330px">
+      <h2>${esc(crt('offerTitle', 'Follow every lead until it is won'))}</h2><p>${esc(crt('offerText', 'Sales CRM works on the leads you already have. Nothing to import.'))}</p>
+      <ul>${good(crt('offer1', 'Board by stage'), crt('offer1b', 'See every deal from New to Won.'))}${good(crt('offer2', 'An owner for each lead'), crt('offer2b', 'Your team knows who must act.'))}${good(crt('offer3', 'Next step on every lead'), crt('offer3b', 'Late or missing steps show in red.'))}${good(crt('offer4', 'Deal value and sales total'), crt('offer4b', 'Open and won sales on your CEO Dashboard.'))}</ul>
+      <div id="crmAsk" style="min-height:96px"><p>${esc(t('common.loading'))}</p></div><p>${esc(crt('offerFree', 'Your Leads page stays free.'))}</p></div>
+    <div class="crm-demo"><p>${esc(crt('sample', 'Sample'))}</p><div>${col('new', card('Seeb Motors', 'OMR 600', 'Maha', crt('today', 'Today'), '#d29922'))}${col('contacted', card('Batinah Foods', 'OMR 1,200', 'Maha', crt('overdue', 'Overdue'), '#f85149') + card('Ruwi Trading', 'OMR 900', 'Yusuf', crt('noNext', 'No next step'), '#f85149'))}${col('offer_sent', card('Muttrah Hotel', 'OMR 3,400', 'Yusuf', crt('sampleNext', 'Follow up'), 'var(--nes-blue)'))}${col('won', card('Sohar Dental', 'OMR 1,800', 'Maha', crmStage('won'), '#3fb950'))}</div></div></section>`;
+  const ask = document.getElementById('crmAsk');
+  const sent = () => { ask.innerHTML = `<div class="crm-sec" role="status" style="border-color:#3fb950;font-size:.9rem"><b>${esc(crt('askSent', 'Request sent'))}</b>${esc(crt('askSentText', 'NES will contact you to switch it on.'))}</div>`; };
+  let o;
+  try { o = await crmApi('GET', '/offer'); } catch (e) { ask.innerHTML = `<p style="color:#f85149">${esc(crt('error', 'Something went wrong'))}</p>`; return; }
+  if (o.requested) return sent();
+  ask.innerHTML = `${o.price ? `<p style="margin-bottom:14px"><b style="font-size:1.5rem;color:var(--text)">${esc(o.currency)} ${esc(o.price)}</b> ${esc(crt('perMonth', 'a month + VAT, for all users in your plan'))}</p>` : ''}<button class="crm-btn pri" style="min-height:46px;padding:0 24px;font-size:.95rem">${esc(crt('ask', 'Ask for upgrade'))}</button>`;
+  const btn = ask.querySelector('button');
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try { await crmApi('POST', '/offer/request', {}); sent(); } catch (e) { btn.disabled = false; crmErr(e); }
+  };
+}
+
 async function showCrmPage(clientId) {
   const mc = document.getElementById('mainContent');
   mc.style.overflow = 'auto';
   crmStyle();
-  CRM = { client: clientId || '', leads: [], team: [], summary: {}, currency: window.clientCurrency || 'OMR', me: null, editAll: false, tab: 'all', chip: '', q: '', owner: '', stage: '', source: '', view: 'list', panel: null };
+  CRM = { client: clientId || '', leads: [], team: [], summary: {}, currency: window.clientCurrency || 'OMR', me: null, editAll: false, tab: 'all', chip: '', q: '', owner: '', stage: '', source: '', sort: '', view: 'list', panel: null };
   mc.innerHTML = `
     <div style="padding-block:11px;padding-inline-end:var(--header-clearance);padding-inline-start:60px;border-bottom:1px solid var(--border);flex-shrink:0;min-height:36px;display:flex;align-items:center;">
       <div style="font-family:var(--mono);font-size:.8rem;color:var(--nes-blue);font-weight:800;">${esc(t('sectionTitle.leads'))}</div>
@@ -170,7 +213,7 @@ function crmFiltered() {
     && (!q || [l.name, l.phone, l.email, l.company].some((v) => String(v || '').toLowerCase().includes(q)))
     && (!CRM.owner || (l.owner_id || '') === CRM.owner) && (board || !CRM.stage || l.stage === CRM.stage) && (!CRM.source || l.source === CRM.source))
     .map((l) => ({ l, n: crmNext(l) }))
-    .sort((a, b) => a.n.rank - b.n.rank || String((a.l.next_task || {}).due_date || '9').localeCompare(String((b.l.next_task || {}).due_date || '9')) || String(b.l.created_at).localeCompare(String(a.l.created_at)))
+    .sort((a, b) => (CRM.sort === 'value' ? Number(b.l.deal_value || 0) - Number(a.l.deal_value || 0) : 0) || (CRM.sort ? String(b.l.created_at).localeCompare(String(a.l.created_at)) : 0) || a.n.rank - b.n.rank || String((a.l.next_task || {}).due_date || '9').localeCompare(String((b.l.next_task || {}).due_date || '9')) || String(b.l.created_at).localeCompare(String(a.l.created_at)))
     .map((x) => x.l);
 }
 
@@ -186,7 +229,8 @@ function crmRender() {
   const tabs = { all: crt('tabAll', 'Open leads'), due: crt('tabDue', 'Due now'), unassigned: crt('notAssigned', 'Not assigned'), nonext: crt('noNext', 'No next step'), finished: crt('tabFinished', 'Finished'), archived: crt('archived', 'Archived') };
   const pool = CRM.leads.filter((l) => (board ? !l.archived_at : CRM_TABS[CRM.tab](l)));
   const times = [...new Set(CRM.leads.map((l) => l.start_timeline).filter(Boolean))].slice(0, 6);
-  const chip = (key, label, color) => `<button class="crm-chip ${CRM.chip === key ? 'on' : ''}" style="--c:${color}" data-crm="chip:${esc(key)}" aria-pressed="${CRM.chip === key}">${esc(label)} ${pool.filter((l) => crmInChip(l, key)).length}</button>`;
+  const chip = (key, label, color) => `<button class="crm-chip ${CRM.chip === key ? 'on' : ''}" style="--c:${color}" data-crm="chip:${esc(key)}" aria-pressed="${CRM.chip === key}">${esc(label)}<b>${pool.filter((l) => crmInChip(l, key)).length}</b></button>`;
+  const gap = '<span class="crm-div"></span>';
   const opt = (v, label, cur) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(label)}</option>`;
   const sources = [...new Set(CRM.leads.map((l) => l.source).filter(Boolean))];
   el.innerHTML = `
@@ -194,13 +238,14 @@ function crmRender() {
       ${card('all', s.open, tabs.all)}${card('due', s.due_today, crt('dueToday', 'Due today'), '#d29922')}${card('due', s.overdue, crt('overdue', 'Overdue'), '#f85149')}
       ${card('unassigned', s.unassigned, tabs.unassigned, '#d29922')}${card('nonext', s.no_next_step, tabs.nonext, '#f85149')}${card('finished', s.won, crmStage('won'), '#3fb950')}
     </div>
-    <div class="crm-row">${board ? '' : Object.keys(tabs).map((k) => `<button class="crm-btn ${CRM.tab === k ? 'on' : ''}" data-crm="tab:${k}" aria-pressed="${CRM.tab === k}">${esc(tabs[k])}</button>`).join('')}<span class="crm-row" style="margin-inline-start:auto">${tools}</span></div>
-    <div class="crm-row">${times.map((v) => chip('t:' + v, v, '#a99bf5')).join('')}${Object.keys(CRM_LEVELS).map((k) => chip(k, crmLevel(k), CRM_LEVELS[k])).join('')}${[['today', t('leads.tabToday')], ['week', t('leads.tabWeek')], ['repeats', t('leads.tabRepeats')], ['reception', t('leads.tabReceptionist', 'Receptionist')], ['high', t('leadsKpi.highValue')]].map((x) => chip('x:' + x[0], x[1], 'var(--muted)')).join('')}</div>
+    <div class="crm-row crm-tabs">${board ? '' : Object.keys(tabs).map((k) => `<button class="crm-btn ${CRM.tab === k ? 'on' : ''}" data-crm="tab:${k}" aria-pressed="${CRM.tab === k}">${esc(tabs[k])}</button>`).join('')}<span class="crm-row" style="margin-inline-start:auto">${tools}</span></div>
+    <div class="crm-row">${times.length ? times.map((v) => chip('t:' + v, v, '#8f7ff5')).join('') + gap : ''}${Object.keys(CRM_LEVELS).map((k) => chip(k, crmLevel(k), CRM_LEVELS[k])).join('')}${gap}${[['today', t('leads.tabToday')], ['week', t('leads.tabWeek')], ['repeats', t('leads.tabRepeats')], ['reception', t('leads.tabReceptionist', 'Receptionist')], ['high', t('leadsKpi.highValue')]].map((x) => chip('x:' + x[0], x[1], '#8f7ff5')).join('')}</div>
     <div class="crm-row">
       <input class="crm-in" id="crmQ" style="flex:1 1 220px" aria-label="${esc(crt('search', 'Search name, phone, email or company'))}" placeholder="${esc(crt('search', 'Search name, phone, email or company'))}" value="${esc(CRM.q)}">
       <select class="crm-in" data-crm-f="owner" aria-label="${esc(crt('owner', 'Owner'))}">${opt('', crt('anyOwner', 'Any owner'), CRM.owner)}${CRM.team.map((u) => opt(u.id, u.name, CRM.owner)).join('')}</select>
       ${board ? '' : `<select class="crm-in" data-crm-f="stage" aria-label="${esc(crt('stage', 'Stage'))}">${opt('', crt('anyStage', 'Any stage'), CRM.stage)}${CRM_STAGES.map((k) => opt(k, crmStage(k), CRM.stage)).join('')}</select>`}
       <select class="crm-in" data-crm-f="source" aria-label="${esc(crt('source', 'Source'))}">${opt('', crt('anySource', 'Any source'), CRM.source)}${sources.map((v) => opt(v, crmSource(v), CRM.source)).join('')}</select>
+      <select class="crm-in" data-crm-f="sort" aria-label="${esc(crt('sort', 'Sort'))}">${[['', crt('sortNext', 'Sort: next step')], ['new', crt('sortNew', 'Sort: newest')], ['value', crt('sortValue', 'Sort: deal value')]].map((x) => opt(x[0], x[1], CRM.sort)).join('')}</select>
     </div>
     <div id="crmRows">${crmRows()}</div>
     ${CRM.leads.length >= CRM.limit ? `<div class="crm-sub">${esc(crt('limit', 'Showing the newest {n} leads. The counts at the top include all leads.').replace('{n}', CRM.limit))}</div>` : ''}`;
