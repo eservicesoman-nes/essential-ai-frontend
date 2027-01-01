@@ -1,6 +1,7 @@
 // crm.js - light CRM, stage 1 (1 Jan 2027). Replaces the Leads page when clients.modules.crm is true.
 // Every read and write goes through the backend (/api/crm/...), which enforces the rights; this file only shows them.
-// All user text is rendered with esc() - never as HTML. Nothing here calls, emails or messages a lead.
+// All user text is rendered with esc() - never as HTML. Nothing here calls a lead, except the nesadmin-only Sara button,
+// which is the same code-protected callWithSara() as on the standard Leads page.
 
 let CRM = null;
 const CRM_STAGES = ['new', 'contacted', 'qualified', 'offer_sent', 'won', 'lost'];
@@ -11,7 +12,7 @@ const CRM_CHANNELS = { call: 'ti-phone', email: 'ti-mail', whatsapp: 'ti-brand-w
 function crmEnabled() {
   return Boolean(window.clientModules && window.clientModules.crm === true && userClientId && ['ceo', 'manager', 'staff', 'nesadmin'].includes(userRole));
 }
-// Lead export is for the CEO, managers and nesadmin only (also used by the standard Leads page).
+// Export and delete are for the CEO, managers and nesadmin only, as in the database rules (also used by the standard Leads page).
 function canExportLeads() { return ['ceo', 'manager', 'nesadmin'].includes(userRole); }
 
 function crt(key, fallback) { return t('crm.' + key, fallback); }
@@ -25,14 +26,15 @@ function crmDate(d) {
 function crmWho(id) {
   if (!id) return crt('notAssigned', 'Not assigned');
   const p = CRM.team.find((u) => u.id === id);
-  return p ? p.name : crt('former', 'Former member');
+  if (!p && id === CRM.me) return crt('you', 'You');
+  return p ? p.name : crt('former', 'Not in the team');
 }
 const crmOpen = (l) => l.stage !== 'won' && l.stage !== 'lost';
 
 async function crmApi(method, path, body) {
   const opts = { method, headers: { 'Authorization': 'Bearer ' + session.access_token } };
   if (body !== undefined) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
-  const r = await fetch(API_URL + '/api/crm' + path, opts);
+  const r = await fetch(API_URL + '/api/crm' + path + (CRM && CRM.client ? '?client_id=' + encodeURIComponent(CRM.client) : ''), opts);
   let j = {};
   try { j = await r.json(); } catch (e) {}
   if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
@@ -63,6 +65,8 @@ textarea.crm-in{padding:8px 10px;width:100%;resize:vertical}
 .crm-t tr:last-child td{border-bottom:0}
 .crm-t tbody tr{cursor:pointer}.crm-t tbody tr:hover{background:var(--accent-lo)}
 .crm-nm{background:none;border:0;padding:0;font:700 .84rem var(--ui);color:var(--text);cursor:pointer;text-align:start}
+.crm-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#d29922;margin-inline-end:6px}
+.crm-sara{border-color:#3fb950;color:#3fb950}
 .crm-sub{font-size:.72rem;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
 .crm-pill{display:inline-block;padding:2px 10px;border-radius:12px;border:1px solid;font-size:.72rem;font-weight:700}
 .crm-bars{display:flex;gap:4px}.crm-bars i{width:17px;height:6px;border-radius:3px;background:var(--border2)}.crm-bars i.on{background:#3fb950}
@@ -84,19 +88,32 @@ textarea.crm-in{padding:8px 10px;width:100%;resize:vertical}
 @media (max-width:900px){.crm-btn,.crm-chip,.crm-in{min-height:42px}}
 `;
 
-async function showCrmPage() {
+function crmStyle() {
+  if (document.getElementById('crmCss')) return;
+  const st = document.createElement('style');
+  st.id = 'crmCss'; st.textContent = CRM_CSS; document.head.appendChild(st);
+}
+
+// nesadmin: choose the list of every company's leads, or the CRM of one company that has it.
+async function crmCompanyPicker(current) {
+  const slot = document.getElementById('crmCompany');
+  if (!slot || userRole !== 'nesadmin') return;
+  const { data } = await sb.from('clients').select('id,name').contains('modules', { crm: true }).order('name');
+  if (!data || !data.length || !document.body.contains(slot)) return;
+  slot.innerHTML = `<select class="crm-in" id="crmCompanySel" aria-label="${esc(crt('company', 'Company'))}"><option value="">${esc(crt('allCompanies', 'All companies (leads only)'))}</option>${data.map((c) => `<option value="${esc(c.id)}" ${c.id === current ? 'selected' : ''}>CRM: ${esc(c.name)}</option>`).join('')}</select>`;
+}
+
+async function showCrmPage(clientId) {
   const mc = document.getElementById('mainContent');
   mc.style.overflow = 'auto';
-  if (!document.getElementById('crmCss')) {
-    const st = document.createElement('style');
-    st.id = 'crmCss'; st.textContent = CRM_CSS; document.head.appendChild(st);
-  }
-  CRM = { leads: [], team: [], summary: {}, currency: window.clientCurrency || 'OMR', me: null, editAll: false, tab: 'all', chip: '', q: '', owner: '', stage: '', source: '', view: 'list', panel: null };
+  crmStyle();
+  CRM = { client: clientId || '', leads: [], team: [], summary: {}, currency: window.clientCurrency || 'OMR', me: null, editAll: false, tab: 'all', chip: '', q: '', owner: '', stage: '', source: '', view: 'list', panel: null };
   mc.innerHTML = `
     <div style="padding-block:11px;padding-inline-end:var(--header-clearance);padding-inline-start:60px;border-bottom:1px solid var(--border);flex-shrink:0;min-height:36px;display:flex;align-items:center;">
       <div style="font-family:var(--mono);font-size:.8rem;color:var(--nes-blue);font-weight:800;">${esc(t('sectionTitle.leads'))}</div>
     </div>
-    <div class="page scrollable"><div class="crm" id="crm"><div class="crm-empty">${esc(t('loading.leads'))}</div></div></div>`;
+    <div class="page scrollable"><div id="crmCompany" style="margin-bottom:10px"></div><div class="crm" id="crm"><div class="crm-empty">${esc(t('loading.leads'))}</div></div></div>`;
+  crmCompanyPicker(CRM.client);
   await crmLoad();
 }
 
@@ -135,7 +152,16 @@ const CRM_TABS = {
   finished: (l) => !l.archived_at && !crmOpen(l),
   archived: (l) => Boolean(l.archived_at),
 };
-function crmInChip(l, c) { return !c || (c.startsWith('t:') ? (l.start_timeline || '') === c.slice(2) : l.temperature === c); }
+// Quick filters that the standard Leads page also has.
+const CRM_QUICK = {
+  today: (l) => new Date(l.created_at).toLocaleDateString('en-CA') === CRM.summary.today,
+  week: (l) => Date.now() - new Date(l.created_at) < 7 * 86400000,
+  repeats: (l) => crmRepeat(l),
+  reception: (l) => l.source === 'receptionist',
+  high: (l) => LEADS_HIGH_VALUE.includes(l.industry),
+};
+function crmRepeat(l) { const p = (l.phone || '').trim(); return Boolean(p) && CRM.leads.filter((x) => (x.phone || '').trim() === p).length > 1; }
+function crmInChip(l, c) { if (c && c.startsWith('x:')) return CRM_QUICK[c.slice(2)](l); return !c || (c.startsWith('t:') ? (l.start_timeline || '') === c.slice(2) : l.temperature === c); }
 
 function crmFiltered() {
   const q = CRM.q.trim().toLowerCase();
@@ -169,7 +195,7 @@ function crmRender() {
       ${card('unassigned', s.unassigned, tabs.unassigned, '#d29922')}${card('nonext', s.no_next_step, tabs.nonext, '#f85149')}${card('finished', s.won, crmStage('won'), '#3fb950')}
     </div>
     <div class="crm-row">${board ? '' : Object.keys(tabs).map((k) => `<button class="crm-btn ${CRM.tab === k ? 'on' : ''}" data-crm="tab:${k}" aria-pressed="${CRM.tab === k}">${esc(tabs[k])}</button>`).join('')}<span class="crm-row" style="margin-inline-start:auto">${tools}</span></div>
-    <div class="crm-row">${times.map((v) => chip('t:' + v, v, '#a99bf5')).join('')}${Object.keys(CRM_LEVELS).map((k) => chip(k, crmLevel(k), CRM_LEVELS[k])).join('')}</div>
+    <div class="crm-row">${times.map((v) => chip('t:' + v, v, '#a99bf5')).join('')}${Object.keys(CRM_LEVELS).map((k) => chip(k, crmLevel(k), CRM_LEVELS[k])).join('')}${[['today', t('leads.tabToday')], ['week', t('leads.tabWeek')], ['repeats', t('leads.tabRepeats')], ['reception', t('leads.tabReceptionist', 'Receptionist')], ['high', t('leadsKpi.highValue')]].map((x) => chip('x:' + x[0], x[1], 'var(--muted)')).join('')}</div>
     <div class="crm-row">
       <input class="crm-in" id="crmQ" style="flex:1 1 220px" aria-label="${esc(crt('search', 'Search name, phone, email or company'))}" placeholder="${esc(crt('search', 'Search name, phone, email or company'))}" value="${esc(CRM.q)}">
       <select class="crm-in" data-crm-f="owner" aria-label="${esc(crt('owner', 'Owner'))}">${opt('', crt('anyOwner', 'Any owner'), CRM.owner)}${CRM.team.map((u) => opt(u.id, u.name, CRM.owner)).join('')}</select>
@@ -198,7 +224,7 @@ function crmRows() {
       <th scope="col">${esc(crt('lead', 'Lead'))}</th><th scope="col">${esc(crt('value', 'Deal value'))}</th><th scope="col">${esc(crt('level', 'Level'))}</th><th scope="col">${esc(crt('stage', 'Stage'))}</th>
       <th scope="col">${esc(crt('owner', 'Owner'))}</th><th scope="col">${esc(crt('followups', 'Follow-ups'))}</th><th scope="col">${esc(crt('next', 'Next'))}</th></tr></thead><tbody>
     ${list.map((l) => `<tr data-crm="open:${l.id}">
-      <td><button class="crm-nm" data-crm="open:${l.id}">${esc(l.name || l.phone || '—')}</button><div class="crm-sub">${esc([l.company, l.phone].filter(Boolean).join(' · '))}</div></td>
+      <td><button class="crm-nm" data-crm="open:${l.id}">${crmRepeat(l) ? `<span class="crm-dot" title="${esc(t('ui.leads.repeatTip'))}"></span>` : ''}${esc(l.name || l.phone || '—')}</button><div class="crm-sub">${esc([l.company, l.phone].filter(Boolean).join(' · '))}</div></td>
       <td>${l.deal_value != null ? esc(crmMoney(l.deal_value)) : '<span class="crm-sub">—</span>'}${l.start_timeline ? `<div class="crm-sub">${esc(l.start_timeline)}</div>` : ''}</td>
       <td>${level(l)}</td><td style="color:${CRM_COLORS[l.stage]};font-weight:600">${esc(crmStage(l.stage))}</td>
       <td ${l.owner_id ? '' : 'style="color:#d29922"'}>${esc(crmWho(l.owner_id))}</td>
@@ -258,6 +284,7 @@ function crmPanel() {
         <label class="crm-f">${esc(crt('level', 'Level'))}<select class="crm-in" data-crm-p="temperature" ${dis}>${opt('', '—', l.temperature)}${Object.keys(CRM_LEVELS).map((k) => opt(k, crmLevel(k), l.temperature)).join('')}</select></label>
       </div>
       <div style="font-size:.8rem;line-height:1.7;overflow-wrap:anywhere">${l.phone ? `<div><i class="ti ti-phone"></i> <bdi>${esc(l.phone)}</bdi></div>` : ''}${l.email ? `<div><i class="ti ti-mail"></i> <bdi>${esc(l.email)}</bdi></div>` : ''}${l.message ? `<div style="white-space:pre-line;color:var(--muted)">${esc(l.message)}</div>` : ''}</div>
+      ${userRole === 'nesadmin' && l.phone ? `<div><button class="crm-btn crm-sara" data-crm="sara"><i class="ti ti-phone"></i> Sara</button></div>` : ''}
     </div>
     ${p.acts && !p.canEdit ? `<div class="crm-sub">${esc(crt('readOnly', 'You can edit only the leads you own.'))}</div>` : ''}
     ${p.canEdit ? `<div class="crm-sec">
@@ -294,7 +321,7 @@ function crmDanger(l, p) {
 }
 
 function crmAct(a) {
-  const by = `<div class="crm-sub">${esc(a.created_by ? crmWho(a.created_by) : crt('former', 'Former member'))} · ${esc(crmDate(a.created_at))}</div>`;
+  const by = `<div class="crm-sub">${esc(a.created_by ? crmWho(a.created_by) : crt('former', 'Not in the team'))} · ${esc(crmDate(a.created_at))}</div>`;
   const body = (s) => esc(s).replace(/\n/g, '<br>');
   if (a.kind === 'stage') return `<div class="crm-a"><i class="ti ti-arrow-right"></i><div>${esc(crmStage(a.from_stage))} → <b>${esc(crmStage(a.to_stage))}</b>${a.body ? ': ' + body(a.body) : ''}${by}</div></div>`;
   if (a.kind === 'followup') return `<div class="crm-a"><i class="ti ${CRM_CHANNELS[a.channel] || 'ti-check'}"></i><div><b>${esc(crmChannel(a.channel))}</b>${a.body ? ': ' + body(a.body) : ''}${by}</div></div>`;
@@ -357,6 +384,7 @@ document.addEventListener('click', (ev) => {
   else if (act === 'export') crmExport();
   else if (act === 'open') crmOpenLead(val);
   else if (act === 'close') crmClose();
+  else if (act === 'sara') { const l = CRM.leads.find((x) => x.id === CRM.panel.id); callWithSara(l.id, encodeURIComponent(l.phone), l.name || 'Lead'); }
   else if (act === 'mode') { CRM.panel.mode = val; crmPanel(); if (val) { const pn = document.querySelector('.crm-pn'); if (val === 'delete' && pn) pn.scrollTop = pn.scrollHeight; } }
   else if (act === 'stage') {
     const l = CRM.leads.find((x) => x.id === CRM.panel.id);
@@ -375,8 +403,9 @@ document.addEventListener('click', (ev) => {
   else if (act === 'addNote') { const v = field('crmNote').trim(); if (v) crmAdd({ kind: 'note', body: v }); else document.getElementById('crmNote').focus(); }
 });
 document.addEventListener('change', (ev) => {
-  if (!CRM) return;
   const el = ev.target;
+  if (el.id === 'crmCompanySel') { if (el.value) showCrmPage(el.value); else showLeadsPage(); return; }
+  if (!CRM) return;
   if (el.id === 'crmSure') { document.getElementById('crmDelGo').disabled = !el.checked; return; }
   if (el.dataset.crmF) { CRM[el.dataset.crmF] = el.value; crmRender(); return; }
   if (el.dataset.crmTask) { crmSave(() => crmApi('PATCH', '/tasks/' + el.dataset.crmTask, { done: el.checked }), crt('saved', 'Saved')); return; }
@@ -395,7 +424,7 @@ document.addEventListener('input', (ev) => {
 document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && CRM && CRM.panel) crmClose(); });
 
 // ---------- CEO dashboard ----------
-function crmDashSlot() { setTimeout(crmLoadDash, 0); return `<div id="crmDash" class="dash-card" style="grid-column:1/-1;color:var(--muted);font-size:.75rem">${esc(t('common.loading'))}</div>`; }
+function crmDashSlot() { CRM = null; setTimeout(crmLoadDash, 0); return `<div id="crmDash" class="dash-card" style="grid-column:1/-1;color:var(--muted);font-size:.75rem">${esc(t('common.loading'))}</div>`; }
 async function crmLoadDash() {
   const el = document.getElementById('crmDash');
   if (!el) return;
@@ -403,7 +432,7 @@ async function crmLoadDash() {
     const o = await crmApi('GET', '/overview'), s = o.summary;
     const money = (v) => o.currency + ' ' + Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: 3 });
     const open = CRM_STAGES.slice(0, 4), max = Math.max(1, ...open.map((k) => Number((s.by_stage[k] || {}).count || 0)));
-    const name = (id) => { const u = o.team.find((x) => x.id === id); return id ? (u ? u.name : crt('former', 'Former member')) : crt('notAssigned', 'Not assigned'); };
+    const name = (id) => { const u = o.team.find((x) => x.id === id); return id ? (u ? u.name : crt('former', 'Not in the team')) : crt('notAssigned', 'Not assigned'); };
     const box = (v, label, c) => `<div><div style="font-size:1.05rem;font-weight:700;color:${c}">${esc(v)}</div><div style="font-size:.66rem;color:var(--muted)">${esc(label)}</div></div>`;
     el.innerHTML = `<div class="dc-title">${esc(crt('dashTitle', 'Sales'))}</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;text-align:center;margin-bottom:12px">

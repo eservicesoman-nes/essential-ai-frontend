@@ -1160,7 +1160,10 @@
   "crm": {
     "error": "Ocorreu um erro",
     "notAssigned": "Não atribuído",
-    "former": "Antigo membro",
+    "former": "Fora da equipa",
+    "you": "Você",
+    "company": "Empresa",
+    "allCompanies": "Todas as empresas (apenas leads)",
     "archived": "Arquivado",
     "overdue": "Em atraso",
     "today": "Hoje",

@@ -1172,7 +1172,10 @@
   },
   "crm": {
     "notAssigned": "Not assigned",
-    "former": "Former member",
+    "former": "Not in the team",
+    "you": "You",
+    "company": "Company",
+    "allCompanies": "All companies (leads only)",
     "error": "Something went wrong",
     "archived": "Archived",
     "overdue": "Overdue",

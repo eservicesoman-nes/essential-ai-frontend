@@ -1,44 +1,44 @@
 // leads.js — extracted from index.html, NES Locale Phase 0
-// 8 functions, zero logic changes
 
+const LEADS_HIGH_VALUE=['Government','Ports & Customs','Aviation & Airports'];
+// Standard Leads page (every plan). Same look as the CRM page; the CRM add-on replaces it when it is on.
 async function showLeadsPage(){
-  if(typeof crmEnabled==='function'&&crmEnabled())return showCrmPage();
+  if(crmEnabled())return showCrmPage();
+  CRM=null;
+  crmStyle();
   const mc=document.getElementById('mainContent');
   mc.style.overflow='auto';
   mc.innerHTML=`
-    <div style="padding-block:11px;padding-inline-end:var(--header-clearance);padding-inline-start:60px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:space-between;">
+    <div style="padding-block:11px;padding-inline-end:var(--header-clearance);padding-inline-start:60px;border-bottom:1px solid var(--border);flex-shrink:0;min-height:36px;display:flex;align-items:center;">
       <div><div style="font-family:var(--mono);font-size:.8rem;color:var(--nes-blue);font-weight:800;">${t('sectionTitle.leads')}</div><div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);" id="leadsSubtitle">${t('common.loading')}</div></div>
-      ${canExportLeads()?`<button onclick="exportLeads()" style="font-size:.7rem;padding:4px 9px;border-radius:6px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--mono);display:flex;align-items:center;gap:5px;"><i class="ti ti-download" style="font-size:13px"></i> ${t('leads.exportCsv')}</button>`:''}
     </div>
-    <div class="page scrollable" id="leadsContent"><div style="text-align:center;padding:40px;color:var(--muted);font-family:var(--mono);font-size:.8rem;">${t('loading.leads')}</div></div>`;
+    <div class="page scrollable"><div id="crmCompany" style="margin-bottom:10px"></div><div class="crm" id="leadsContent"><div class="crm-empty">${t('loading.leads')}</div></div></div>`;
+  crmCompanyPicker('');
   try{
     let leadsQ=sb.from('leads').select('*').order('created_at',{ascending:false}).limit(100);
     if(userClientId && userRole !== 'nesadmin')leadsQ=leadsQ.eq('client_id',userClientId);
-    const{data:leads,error}=await leadsQ;
+    const{data,error}=await leadsQ;
     if(error)throw error;
-    const today=new Date().toISOString().split('T')[0];
-    const todayLeads=(leads||[]).filter(l=>l.created_at?.startsWith(today)).length;
-    document.getElementById('leadsSubtitle').textContent=`${leads?.length||0} ${t('leads.total')} · ${todayLeads} ${t('leads.today')}`;
-    const hotLeads=(leads||[]).filter(l=>['Government','Ports & Customs','Aviation & Airports'].includes(l.industry)).length;
-    document.getElementById('leadsContent').innerHTML=`
-      <div class="leads-stats">
-        <div class="kcard hot"><div class="klbl" style="display:flex;align-items:center;gap:4px;"><i class="ti ti-users" style="font-size:11px;color:var(--nes-blue);filter:drop-shadow(0 0 3px var(--nes-blue))"></i>${t('leadsKpi.totalLeads')}</div><div class="kval" style="color:var(--nes-blue)">${leads?.length||0}</div><div class="kdelta kup">${todayLeads} ${t('leads.today')}</div></div>
-        <div class="kcard"><div class="klbl" style="display:flex;align-items:center;gap:4px;"><i class="ti ti-flame" style="font-size:11px;color:#3fb950;filter:drop-shadow(0 0 3px #3fb950)"></i>${t('leadsKpi.highValue')}</div><div class="kval" style="color:#3fb950">${hotLeads}</div><div class="kdelta kneu">${t('leadsKpi.govPortsAviation')}</div></div>
-        <div class="kcard"><div class="klbl" style="display:flex;align-items:center;gap:4px;"><i class="ti ti-calendar-week" style="font-size:11px;color:#7f77dd;filter:drop-shadow(0 0 3px #7f77dd)"></i>${t('leadsKpi.thisWeek')}</div><div class="kval">${(leads||[]).filter(l=>new Date(l.created_at)>new Date(Date.now()-7*24*60*60*1000)).length}</div><div class="kdelta kneu">${t('leadsKpi.last7Days')}</div></div>
+    const leads=data||[];
+    window._allLeads=leads;
+    const el=document.getElementById('leadsContent');
+    if(!el)return; // another page was opened meanwhile
+    const count=f=>leadsBy(f).length;
+    const todayLeads=count('today');
+    document.getElementById('leadsSubtitle').textContent=`${leads.length} ${t('leads.total')} · ${todayLeads} ${t('leads.today')}`;
+    const card=(n,label,sub,color)=>`<div class="crm-card" style="cursor:default"><b${color?` style="color:${color}"`:''}>${n}</b>${label}<div class="crm-sub">${sub}</div></div>`;
+    const tab=(f,label)=>`<button class="crm-btn leads-tab ${f==='all'?'on':''}" onclick="filterLeads('${f}',this)">${label}</button>`;
+    el.innerHTML=`
+      <div class="crm-cards">
+        ${card(leads.length,t('leadsKpi.totalLeads'),`${todayLeads} ${t('leads.today')}`,'var(--nes-blue)')}
+        ${card(leads.filter(l=>LEADS_HIGH_VALUE.includes(l.industry)).length,t('leadsKpi.highValue'),t('leadsKpi.govPortsAviation'),'#3fb950')}
+        ${card(count('week'),t('leadsKpi.thisWeek'),t('leadsKpi.last7Days'),'')}
       </div>
-      <div class="tabs-bar">
-        <button class="tab-btn active" onclick="filterLeads('all',this)">${t('leads.tabAll')}</button>
-        <button class="tab-btn" onclick="filterLeads('today',this)">${t('leads.tabToday')}</button>
-        <button class="tab-btn" onclick="filterLeads('week',this)">${t('leads.tabWeek')}</button>
-        <button class="tab-btn" onclick="filterLeads('repeats',this)">${t('leads.tabRepeats')}</button>
-        <button class="tab-btn" onclick="filterLeads('receptionist',this)"><i class="ti ti-phone-incoming" style="font-size:12px"></i> ${t('leads.tabReceptionist','Receptionist')}</button>
-      </div>
-      <div class="leads-table">
-        <div class="lt-header"><div>${t('leadsTableHeader.nameEmail')}</div><div>${t('leadsTableHeader.industry')}</div><div>${t('leadsTableHeader.phone')}</div><div>${t('leadsTableHeader.date')}</div><div>${t('leadsTableHeader.status')}</div></div>
-        <div id="leadsRows">${renderLeadRows(leads||[])}</div>
-      </div>`;
-    window._allLeads=leads||[];
-  }catch(e){document.getElementById('leadsContent').innerHTML=`<div style="text-align:center;padding:40px;color:#f85149;font-family:var(--mono);">${t('popup.error')}: ${e.message}</div>`;}
+      <div class="crm-row">${tab('all',t('leads.tabAll'))}${tab('today',t('leads.tabToday'))}${tab('week',t('leads.tabWeek'))}${tab('repeats',t('leads.tabRepeats'))}${tab('receptionist',`<i class="ti ti-phone-incoming"></i> ${t('leads.tabReceptionist','Receptionist')}`)}
+        ${canExportLeads()?`<button class="crm-btn" style="margin-inline-start:auto" onclick="exportLeads()"><i class="ti ti-download"></i> ${t('leads.exportCsv')}</button>`:''}</div>
+      <div class="crm-tw"><table class="crm-t"><thead><tr><th scope="col">${t('leadsTableHeader.nameEmail')}</th><th scope="col">${t('leadsTableHeader.industry')}</th><th scope="col">${t('leadsTableHeader.phone')}</th><th scope="col">${t('leadsTableHeader.date')}</th><th scope="col">${t('leadsTableHeader.status')}</th></tr></thead>
+        <tbody id="leadsRows">${renderLeadRows(leads)}</tbody></table></div>`;
+  }catch(e){const el=document.getElementById('leadsContent');if(el)el.innerHTML=`<div class="crm-empty" style="color:#f85149">${t('popup.error')}: ${esc(e.message)}</div>`;}
 }
 
 function getRepeatPhones(){
@@ -53,14 +53,14 @@ function getRepeatPhones(){
 }
 
 function renderLeadRows(leads){
-  if(!leads.length)return`<div style="padding:20px;text-align:center;color:var(--muted);font-family:var(--mono);font-size:.8rem;">${t('empty.noLeadsFound')}</div>`;
+  if(!leads.length)return`<tr style="cursor:default"><td colspan="5" class="crm-empty">${t('empty.noLeadsFound')}</td></tr>`;
   const repeatPhones=getRepeatPhones();
   return leads.map(l=>{
     const date=new Date(l.created_at);const timeAgo=getTimeAgo(date);const badge=getBadge(l,date);
     const _msg=(l.message||'').trim();const _msgId='msg-'+l.id;
     const isRepeat=l.phone&&repeatPhones.has(l.phone.trim());
     const repeatDot=isRepeat?`<span title="${t('ui.leads.repeatTip')}" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d29922;margin-inline-end:5px;flex-shrink:0;animation:pulse 1.5s infinite;"></span>`:'';
-    return`<div class="lt-row" id="lead-row-${l.id}"><div style="display:flex;align-items:flex-start;">${repeatDot}<div><div class="lead-name">${esc(l.name)||'—'}${l.source==='receptionist'?` <span title="${t('leads.receptionistTip','Message taken by the AI receptionist')}" style="font-size:.55rem;padding:1px 6px;border-radius:4px;background:rgba(63,185,80,.12);color:#3fb950;border:1px solid rgba(63,185,80,.3);font-family:var(--mono);vertical-align:middle;"><i class="ti ti-phone-incoming"></i> ${t('leads.tabReceptionist','Receptionist')}</span>`:''}</div><div class="lead-email">${esc(l.email)||'—'}</div>${_msg?`<div><button onclick="const el=document.getElementById('${_msgId}');el.style.display=el.style.display==='none'?'block':'none';" style="font-size:.58rem;padding:1px 6px;border-radius:4px;background:rgba(64,156,255,.08);color:var(--nes-blue);border:1px solid rgba(64,156,255,.2);cursor:pointer;margin-top:3px;"><i class='ti ti-message'></i> Message</button><div id="${_msgId}" style="display:none;font-size:.68rem;color:var(--muted);margin-top:4px;padding:6px 8px;background:var(--card);border-radius:5px;border:1px solid var(--border);font-style:italic;">${esc(_msg)}</div></div>`:''}</div></div><div class="lead-industry">${esc(l.industry)||'General'}</div><div class="lead-email">${esc(l.phone)||'—'}</div><div class="lead-time">${timeAgo}</div><div style="display:flex;align-items:center;gap:6px;"><span class="lead-badge ${badge.cls}">${badge.label}</span>${userRole==='nesadmin'&&l.phone?`<button onclick="callWithSara('${l.id}','${(l.phone||'').replace(/['"\\<>\r\n]/g,'').replace(/\+/g,'%2B')}','${(l.name||'Lead').replace(/['"\\<>\r\n]/g,'')}')" style="font-size:.6rem;padding:2px 8px;border-radius:5px;background:rgba(63,185,80,0.1);color:#3fb950;border:1px solid rgba(63,185,80,0.3);cursor:pointer;white-space:nowrap;"><i class="ti ti-phone"></i> Sara</button>`:''}<button onclick="deleteLead('${l.id}','${(l.name||'this lead').replace(/['"\\<>\r\n]/g,'')}')" title="${t('ui.leads.deletePerm')}" style="font-size:.6rem;padding:2px 7px;border-radius:5px;background:rgba(248,81,73,0.1);color:#f85149;border:1px solid rgba(248,81,73,0.3);cursor:pointer;"><i class="ti ti-trash"></i></button></div></div>`;
+    return`<tr style="cursor:default" id="lead-row-${l.id}"><td><div style="display:flex;align-items:flex-start;">${repeatDot}<div><div class="lead-name">${esc(l.name)||'—'}${l.source==='receptionist'?` <span title="${t('leads.receptionistTip','Message taken by the AI receptionist')}" style="font-size:.55rem;padding:1px 6px;border-radius:4px;background:rgba(63,185,80,.12);color:#3fb950;border:1px solid rgba(63,185,80,.3);font-family:var(--mono);vertical-align:middle;"><i class="ti ti-phone-incoming"></i> ${t('leads.tabReceptionist','Receptionist')}</span>`:''}</div><div class="lead-email">${esc(l.email)||'—'}</div>${_msg?`<div><button onclick="const el=document.getElementById('${_msgId}');el.style.display=el.style.display==='none'?'block':'none';" style="font-size:.58rem;padding:1px 6px;border-radius:4px;background:rgba(64,156,255,.08);color:var(--nes-blue);border:1px solid rgba(64,156,255,.2);cursor:pointer;margin-top:3px;"><i class='ti ti-message'></i> Message</button><div id="${_msgId}" style="display:none;font-size:.68rem;color:var(--muted);margin-top:4px;padding:6px 8px;background:var(--card);border-radius:5px;border:1px solid var(--border);font-style:italic;">${esc(_msg)}</div></div>`:''}</div></div></td><td>${esc(l.industry)||'General'}</td><td><bdi>${esc(l.phone)||'—'}</bdi></td><td>${timeAgo}</td><td><div style="display:flex;align-items:center;gap:6px;"><span class="lead-badge ${badge.cls}">${badge.label}</span>${userRole==='nesadmin'&&l.phone?`<button onclick="callWithSara('${l.id}','${(l.phone||'').replace(/['"\\<>\r\n]/g,'').replace(/\+/g,'%2B')}','${(l.name||'Lead').replace(/['"\\<>\r\n]/g,'')}')" style="font-size:.6rem;padding:2px 8px;border-radius:5px;background:rgba(63,185,80,0.1);color:#3fb950;border:1px solid rgba(63,185,80,0.3);cursor:pointer;white-space:nowrap;"><i class="ti ti-phone"></i> Sara</button>`:''}${canExportLeads()?`<button onclick="deleteLead('${l.id}','${(l.name||'this lead').replace(/['"\\<>\r\n]/g,'')}')" title="${t('ui.leads.deletePerm')}" style="font-size:.6rem;padding:2px 7px;border-radius:5px;background:rgba(248,81,73,0.1);color:#f85149;border:1px solid rgba(248,81,73,0.3);cursor:pointer;"><i class="ti ti-trash"></i></button>`:''}</div></td></tr>`;
   }).join('');
 }
 
@@ -106,7 +106,7 @@ async function callWithSara(leadId, phone, name){
 
 function getBadge(lead,date){
   const hrs=(Date.now()-date.getTime())/3600000;
-  const highValue=['Government','Ports & Customs','Aviation & Airports'].includes(lead.industry);
+  const highValue=LEADS_HIGH_VALUE.includes(lead.industry);
   if(highValue&&hrs<24)return{cls:'lbhot',label:t('ui.leads.hot')};
   if(hrs<24)return{cls:'lbnew',label:t('ui.leads.new')};
   return{cls:'lbwarm',label:t('ui.leads.warm')};
@@ -118,14 +118,17 @@ function getTimeAgo(date){
   return t('ui.leads.dAgo').replace('{n}',Math.floor(hrs/24));
 }
 
+function leadsBy(filter){
+  const all=window._allLeads||[];
+  if(filter==='today')return all.filter(l=>l.created_at?.startsWith(new Date().toISOString().split('T')[0]));
+  if(filter==='week')return all.filter(l=>new Date(l.created_at)>new Date(Date.now()-7*24*60*60*1000));
+  if(filter==='repeats'){const rp=getRepeatPhones();return all.filter(l=>l.phone&&rp.has(l.phone.trim()));}
+  if(filter==='receptionist')return all.filter(l=>l.source==='receptionist');
+  return all;
+}
 function filterLeads(filter,btn){
-  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');
-  let filtered=window._allLeads||[];
-  if(filter==='today')filtered=filtered.filter(l=>l.created_at?.startsWith(new Date().toISOString().split('T')[0]));
-  if(filter==='week')filtered=filtered.filter(l=>new Date(l.created_at)>new Date(Date.now()-7*24*60*60*1000));
-  if(filter==='repeats'){const rp=getRepeatPhones();filtered=filtered.filter(l=>l.phone&&rp.has(l.phone.trim()));}
-  if(filter==='receptionist')filtered=filtered.filter(l=>l.source==='receptionist');
-  document.getElementById('leadsRows').innerHTML=renderLeadRows(filtered);
+  document.querySelectorAll('.leads-tab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  document.getElementById('leadsRows').innerHTML=renderLeadRows(leadsBy(filter));
 }
 
 function exportLeads(){
