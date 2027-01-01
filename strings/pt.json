@@ -1158,6 +1158,7 @@
     "retry": "Tentar novamente"
   },
   "crm": {
+    "nav": "Leads e CRM",
     "tabLeads": "Leads",
     "salesCrm": "CRM de Vendas",
     "sort": "Ordenar",

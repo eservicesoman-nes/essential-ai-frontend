@@ -419,6 +419,7 @@ async function showClientBrandingChip(){
     renderClientWorkspace(data.name, data.logo_url, data.primary_color);
     if(data.plan)window.clientPlan=data.plan;
     window.clientModules = data.modules || {};
+    if(typeof crmNavLabel==='function')crmNavLabel();
     window.userRegion = (data.region || data.country || '').trim();
     window.clientAccountStatus = data.status || 'active';
     window.clientCurrency = data.currency || 'OMR';
