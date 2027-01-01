@@ -195,7 +195,7 @@ const PLAN_STYLE={
 };
 const PLAN_FEATURE_KEYS={
   presence:['ui.bill.fChatbot','ui.bill.fLeadCapture','ui.bill.fEmailNotif'],
-  operations:['ui.bill.fCeoPulse','ui.bill.fWaAlerts','ui.bill.fCrm','ui.bill.fPriority'],
+  operations:['ui.bill.fCeoPulse','ui.bill.fWaAlerts','ui.bill.fPriority'],
   workforce:['ui.bill.fLayla','ui.bill.fWaSupport'],
   infrastructure:['ui.bill.fCustomAllow','ui.bill.fApexContract','ui.bill.fWhiteLabel','ui.bill.fCustomAgents','ui.bill.fAccountMgr']
 };
