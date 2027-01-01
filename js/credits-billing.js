@@ -265,18 +265,12 @@ function showPricing(){
 
       ${annualDiscountPct()!=null?`<div style="text-align:center;margin-top:16px;font-family:var(--mono);font-size:.68rem;color:var(--muted);">${t('ui.bill.annualNote').replace('{pct}',annualDiscountPct())}</div>`:''}
         <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px;">${t('ui.bill.apexSuite')}</div>
-        <div class="ph-tiers" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:720px;margin:0 auto;">
+        <div class="ph-tiers" style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:480px;margin:0 auto;">
           <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;">
             <i class="ti ti-headset" style="font-size:24px;color:#7f77dd;display:block;margin-bottom:8px;"></i>
             <div style="font-weight:700;margin-bottom:4px;">Apex Outreach</div>
             <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-bottom:8px;">${t('ui.bill.apexOutreachDesc')}</div>
             <div style="font-size:1.1rem;font-weight:700;color:#7f77dd;">+OMR 15${t('ui.bill.perMo')}</div>
-          </div>
-          <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;">
-            <i class="ti ti-phone-call" style="font-size:24px;color:#f0883e;display:block;margin-bottom:8px;"></i>
-            <div style="font-weight:700;margin-bottom:4px;">Apex Advisory</div>
-            <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted);margin-bottom:8px;">${t('ui.bill.apexAdvisoryDesc')}</div>
-            <div style="font-size:1.1rem;font-weight:700;color:#f0883e;">+OMR 40${t('ui.bill.perMo')}</div>
           </div>
           <div style="background:var(--surface);border:1px dashed var(--border);border-radius:12px;padding:16px;text-align:center;opacity:.85;">
             <i class="ti ti-phone-incoming" style="font-size:24px;color:#3fb950;display:block;margin-bottom:8px;"></i>
@@ -409,6 +403,7 @@ async function buyVoiceTopup(minutes,price,label){
 // Adam minute top-ups are purchasable; clients on Apex Advisory ask NES first, then buy (backend packs + credit path wired for minutes).
 const ADAM_TOPUP_LIVE=true;
 function openAdamTopupModal(){
+  if(userClientId!==NES_OWN_CLIENT_ID)return; // Adam is for NES's own account only; the server refuses it for clients too
   const packs=packsFor('sara_minutes','min');
   const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
     <div><div style="font-weight:700;font-size:.85rem;">${pk.label}</div><div style="font-size:.75rem;color:var(--muted);">${pk.min} ${t('topup.minutes')} · ${t('topup.neverExpire')}</div><div style="font-size:.7rem;color:var(--muted);">OMR ${pk.p} + 5% VAT = OMR ${(pk.p*1.05).toFixed(3)}</div></div>

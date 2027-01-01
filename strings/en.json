@@ -775,7 +775,6 @@
       "apexSuite": "Apex Suite — AI Voice Agents",
       "apexConnectDesc": "60-sec callback on every lead",
       "apexOutreachDesc": "3-day follow-up re-engagement",
-      "apexAdvisoryDesc": "Voice business advisor · 100 min/mo · set up on request",
       "receptionistDesc": "Answers your calls 24/7 in Arabic and English · puts callers through in office hours · takes messages",
       "receptionistSoon": "Setup on request · company SIP line required",
       "receptionistPrice": "OMR 49/mo · 300 min incl.",
@@ -1075,7 +1074,8 @@
       "email_notifications": "Email notifications",
       "apex_outreach": "Apex Outreach",
       "apex_advisory": "Apex Advisory",
-      "islam360": "Deen NES AI"
+      "islam360": "Deen NES AI",
+      "crm": "Sales CRM"
     },
     "sendConfirm": "Send this quote to the client? Their account owner will see it on the Plans page for 14 days.",
     "sent": "Quote sent to the client",

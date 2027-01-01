@@ -2,7 +2,7 @@
 // Access: nesadmin, nes_partner, or users granted_modules contains 'assessment'.
 // Saves to public.client_assessments (RLS: own rows; nesadmin all).
 const ASM_STEPS=['Contact','Company','Needs','Technical','Commercial','Next steps'];
-const ASM_MODULES=['AI Chatbot','Sara AI Receptionist','CEO Dashboard','Social Media','Lead Capture','Intelligence Feed','WhatsApp Alerts','Layla Follow-Up','Adam Sales Agent'];
+const ASM_MODULES=['AI Chatbot','Sara AI Receptionist','CEO Dashboard','Social Media','Lead Capture','Intelligence Feed','WhatsApp Alerts','Layla Follow-Up'];
 let _asm=null;
 
 const ASM_INTRO=[

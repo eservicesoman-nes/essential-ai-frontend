@@ -8,6 +8,7 @@ const SUPABASE_URL='https://sfpfjjdtczvuxyhjievt.supabase.co';
 const SUPABASE_ANON='sb_publishable_MH7rnJ7r8_-1TzGXcieNfA_NXoHQZbm';
 const API_URL='https://api.essential-services.org';
 const ROCKET_URL='https://chat.essential-services.org';
+const NES_OWN_CLIENT_ID='a26e2337-0772-421b-9c11-e507049fd7bc'; // Adam is shown for this account only
 const LOGO_URL='https://app.nes-ai.com/nes-ai-logo.png';
 // ============================================================
 

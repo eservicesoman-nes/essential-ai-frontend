@@ -152,7 +152,7 @@
 
     form.appendChild(el('h2', null, pr('modules')));
     var mods = el('div', { class: 'mods' });
-    var flats = items.filter(function (i) { return i.unit === 'flat'; });
+    var flats = items.filter(function (i) { return i.unit === 'flat' && i.module_key !== 'apex_advisory'; }); // Adam is NES-only
     flats.forEach(function (i) {
       var soon = i.status === 'coming_soon';
       var lab = el('label', { class: 'mod' + (soon ? ' dis' : '') });
