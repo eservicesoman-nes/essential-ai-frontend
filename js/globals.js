@@ -19,6 +19,7 @@ const DOCS_DAILY_DISPLAY=5;
 const DEFAULT_TRIAL_DAYS=7; // fallback only when the catalogue could not be loaded
 window.NES_CATALOGUE=null;
 
+notePasswordLink(); // must run before the sign-in library reads and clears the address
 const{createClient}=supabase;
 const sb=createClient(SUPABASE_URL,SUPABASE_ANON);
 let session=null,currentView='chat',history=[],busy=false;
@@ -30,7 +31,6 @@ const MODE_LABELS={chat:'ASK NESAI',docs:'DOCUMENTS MODE',image:'IMAGE GEN MODE'
 
 sb.auth.onAuthStateChange((_e,s)=>{session=s;if(s){const uid=s.user?.id;if(!window._appLoading&&(!window._appLoaded||window._loadedUid!==uid)){window._appLoading=true;window._loadedUid=uid;showApp(s.user).finally(()=>{window._appLoading=false;});}}else{window._appLoaded=false;window._loadedUid=null;window._appLoading=false;showAuthScreen();}});
 
-checkRecoveryMode();
 
 // ── System Logs ──────────────────────────────────────────────────
 

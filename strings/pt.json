@@ -474,6 +474,10 @@
     "thinking": "A pensar…"
   },
   "authFlow": {
+    "choosePwd": "Escolha a sua palavra-passe",
+    "choosePwdText": "Vai usá-la com este email para iniciar sessão da próxima vez. Pelo menos 8 caracteres.",
+    "savePwd": "Guardar e continuar",
+    "pwdLater": "Continuar sem ela. Use a recuperação de palavra-passe da próxima vez.",
     "saving": "A guardar...",
     "errorTryAgain": "Erro — tente novamente",
     "emailPasswordRequired": "Email e palavra-passe obrigatórios.",

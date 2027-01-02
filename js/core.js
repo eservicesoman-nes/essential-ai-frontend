@@ -17,6 +17,7 @@ async function showApp(user){
     setTimeout(()=>showToast(t('toast.paymentCancelled')),1000);
     window.history.replaceState({},document.title,window.location.pathname);
   }
+  if(passwordPending(user.id))await askNewPassword(user);
   loadLocal();
   loadRecentChats();
   await loadUserRole(user);
@@ -486,7 +487,7 @@ async function loadLeadCount(){
   }catch(e){}
 }
 
-function showAuthScreen(){document.getElementById('app').style.display='none';document.getElementById('authScreen').style.display='flex';}
+function showAuthScreen(){document.documentElement.classList.remove('link-login');document.getElementById('app').style.display='none';document.getElementById('authScreen').style.display='flex';}
 
 // Phase 4: load the plan catalogue (public plans, caller's plan, packs, settings) from the backend.
 async function loadCatalogue(){
@@ -559,16 +560,58 @@ async function doForgotPassword(){
   msg.textContent=t('authFlow.checkEmailResetLink');
 }
 
-async function checkRecoveryMode(){
-  const hash=window.location.hash;
-  if(hash&&hash.includes('type=recovery')){
-    const newPass=prompt(t('authFlow.enterNewPasswordPrompt'));
-  if(newPass&&newPass.length>=8){
-      const{error}=await sb.auth.updateUser({password:newPass});
-      if(error){alert(t('authFlow.failedUpdatePassword')+error.message);}
-      else{alert(t('authFlow.passwordUpdatedSignIn'));window.location.hash='';window.location.reload();}
-    }
-  }
+// ---------- opened from an invite or a password reset link: choose a password before anything else ----------
+const SETPW_KEY='nesai_setpw';
+// Runs once while the page loads (globals.js), before the sign-in library clears the address. Only the user id is kept,
+// so the question comes back after a refresh until a password is saved.
+function notePasswordLink(){
+  try{
+    const p=new URLSearchParams(window.location.hash.slice(1));
+    if(!['invite','recovery'].includes(p.get('type'))||!p.get('access_token'))return;
+    const body=p.get('access_token').split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    const sub=JSON.parse(atob(body)).sub;
+    if(sub)localStorage.setItem(SETPW_KEY,sub);
+  }catch(e){}
+}
+function passwordPending(userId){try{return localStorage.getItem(SETPW_KEY)===userId;}catch(e){return false;}}
+async function askNewPassword(user){
+  const loc=(user.user_metadata||{}).locale;
+  await loadNesStrings(['ar','pt'].includes(loc)?loc:'en'); // the invite email uses the same language
+  return new Promise(resolve=>{
+    const box=document.createElement('div');
+    box.id='newPwdBox';
+    box.style.cssText='position:fixed;inset:0;z-index:10000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;';
+    box.innerHTML=`<form class="auth-box" dir="${loc==='ar'?'rtl':'ltr'}" style="display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 40px);overflow-y:auto;box-sizing:border-box;" aria-labelledby="newPwdBoxTitle">
+      <div class="auth-logo"><span class="nes">NES</span><span class="ai">AI</span></div>
+      <h1 id="newPwdBoxTitle" style="font-size:1.15rem;margin:10px 0 0;color:var(--text);">${esc(t('authFlow.choosePwd','Choose your password'))}</h1>
+      <p style="font-size:.85rem;line-height:1.5;color:var(--muted);margin:0;">${esc(t('authFlow.choosePwdText','You will use it with this email to sign in next time. At least 8 characters.'))}</p>
+      <input class="auth-input" type="email" autocomplete="username" readonly value="${esc(user.email)}" aria-label="${esc(t('auth.emailAddress'))}">
+      <input class="auth-input" id="invPwd1" type="password" autocomplete="new-password" placeholder="${esc(t('ui.core.newPwd'))}" aria-label="${esc(t('ui.core.newPwd'))}">
+      <input class="auth-input" id="invPwd2" type="password" autocomplete="new-password" placeholder="${esc(t('ui.core.confirmPwd'))}" aria-label="${esc(t('ui.core.confirmPwd'))}">
+      <div class="auth-err" id="invPwdErr" role="alert"></div>
+      <button class="auth-btn" type="submit">${esc(t('authFlow.savePwd','Save and continue'))}</button>
+      <div id="invPwdLater" style="display:none;text-align:center;margin-top:12px;"><a href="#" style="color:#409cff;font-size:.8rem;">${esc(t('authFlow.pwdLater','Continue without it. Use "Forgot password?" next time.'))}</a></div>
+    </form>`;
+    document.body.appendChild(box);
+    const el=id=>document.getElementById(id), btn=box.querySelector('button');
+    const done=()=>{try{localStorage.removeItem(SETPW_KEY);}catch(e){} box.remove(); resolve();};
+    el('invPwd1').focus();
+    box.querySelector('form').onsubmit=async ev=>{
+      ev.preventDefault();
+      const a=el('invPwd1').value, err=el('invPwdErr');
+      err.textContent='';
+      if(a.length<8){err.textContent=t('authFlow.passwordMin6Chars');return;}
+      if(a!==el('invPwd2').value){err.textContent=t('authFlow.passwordsDoNotMatch');return;}
+      btn.disabled=true;
+      let error;
+      try{({error}=await sb.auth.updateUser({password:a}));}catch(e){error=e;}
+      btn.disabled=false;
+      if(!error){done();showToast('✅ '+t('authFlow.passwordUpdatedSuccess'));return;}
+      err.textContent=t('authFlow.failedUpdatePassword')+error.message;
+      el('invPwdLater').style.display='block'; // never lock a person out if the server refuses
+    };
+    el('invPwdLater').querySelector('a').onclick=ev=>{ev.preventDefault();done();};
+  });
 }
 
 async function doSignup(){

@@ -13,6 +13,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&display=swap&text=0123456789%2B.,:%25" rel="stylesheet">
+  <script>/* a link that signs the person in (invite, reset): do not flash the sign-in page while it loads */
+    if(/[#&]access_token=/.test(location.hash))document.documentElement.classList.add('link-login');</script>
   <link id="tablerIconsCdn" rel="stylesheet" href="/tabler-icons.min.css">
   <script>
     (function(){
@@ -154,6 +156,7 @@
     .logout-btn:hover{border-color:#f85149;color:#f85149;}
 
     /* ── AUTH ── */
+    .link-login #authScreen{display:none!important}
     #authScreen{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;}
     .auth-box{width:min(400px,90vw);background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:40px;}
     .auth-logo{font-size:1.6rem;font-weight:800;text-align:center;margin-bottom:4px;}
@@ -705,7 +708,7 @@
 </div>
 
 <script src="/supabase.min.js"></script>
-<script src="js/core.js?v=20270101f"></script>
+<script src="js/core.js?v=20270102a"></script>
 <script src="js/dashboard.js?v=20270101c"></script>
 <script src="js/leads.js?v=20270101d"></script>
 <script src="js/crm.js?v=20270101g"></script>
@@ -714,7 +717,7 @@
 <script src="js/clients.js?v=20270101f"></script>
 <script src="js/custom-plan.js?v=20270101f"></script>
 <script src="js/credits-billing.js?v=20270101f"></script>
-<script src="js/team.js?v=20261208b"></script>
+<script src="js/team.js?v=20270102a"></script>
 <script src="js/chat.js?v=20261208b"></script>
 <script src="js/analytics.js?v=20261208b"></script>
 <script src="js/partners.js?v=20261208b"></script>
@@ -727,6 +730,6 @@
 <script src="js/navigate.js?v=20261212c"></script>
 <script src="js/misc-panels.js?v=20261208b"></script>
 <script src="js/teamhub.js?v=20261208b"></script>
-<script src="js/globals.js?v=20270101g"></script>
+<script src="js/globals.js?v=20270102a"></script>
 </body>
 </html>
