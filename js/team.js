@@ -56,8 +56,8 @@ function showInviteUserForm(clientId){
         <label class="form-label">${t('formLabel.role')}</label>
         <select id="inviteRole" class="form-select">
           <option value="ceo">${t('team.roleCeo')}</option>
-          <option value="manager" selected>${t('team.roleManager')}</option>
-          <option value="staff">${t('team.roleStaff')}</option>
+          <option value="manager">${t('team.roleManager')}</option>
+          <option value="staff" selected>${t('team.roleStaff')}</option>
         </select>
       </div>
       <div style="display:flex;gap:8px;margin-top:16px;">

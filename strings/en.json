@@ -487,6 +487,10 @@
     "thinking": "Thinking…"
   },
   "authFlow": {
+    "choosePwd": "Choose your password",
+    "choosePwdText": "You will use it with this email to sign in next time. At least 8 characters.",
+    "savePwd": "Save and continue",
+    "pwdLater": "Continue without it. Use \"Forgot password?\" next time.",
     "saving": "Saving...",
     "errorTryAgain": "Error — please try again",
     "emailPasswordRequired": "Email and password required.",
