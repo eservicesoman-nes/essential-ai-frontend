@@ -97,6 +97,7 @@
     "emailLabel": "Email"
   },
   "toast": {
+    "askManagerToBuy": "Peça ao seu gestor para fazer o upgrade ou o carregamento.",
     "fillBothFields": "Preencha ambos os campos",
     "serviceAdded": "Serviço adicionado",
     "enterApiName": "Introduza o nome da API",

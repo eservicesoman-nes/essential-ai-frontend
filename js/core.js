@@ -18,7 +18,7 @@ async function showApp(user){
     window.history.replaceState({},document.title,window.location.pathname);
   }
   if(passwordPending(user.id))await askNewPassword(user);
-  loadLocal();
+  loadLocal(user.id);
   loadRecentChats();
   await loadUserRole(user);
   if(userClientId && userRole !== 'nesadmin'){
@@ -257,7 +257,11 @@ async function selectLanguage(code){
 window.toggleLangMenu=toggleLangMenu;
 window.selectLanguage=selectLanguage;
 window.updateLanguageSwitcherIcon=updateLanguageSwitcherIcon;
+// Buying is for the owner and managers. Staff see no upgrade or top-up buttons, and the pages behind them do not open.
+function canBuy(){return userRole!=='staff';}
+function buyBlocked(){if(canBuy())return false;showToast(t('toast.askManagerToBuy','Ask your manager to upgrade or top up.'));return true;}
 function setupNavForRole(){
+  document.body.classList.toggle('no-buy',!canBuy());
   const intel=document.getElementById('intelligenceSection');
   const clientMgr=document.getElementById('clientMgrSection');
   const ceoNav=document.querySelector('[data-view="ceo"]');

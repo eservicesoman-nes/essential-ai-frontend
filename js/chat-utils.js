@@ -6,7 +6,15 @@ function showToast(msg){
   document.body.appendChild(t);setTimeout(()=>t.remove(),2800);
 }
 
-function loadLocal(){
+// Chats, recent chats and counters are kept in the browser. Each person gets their own copy, so the next person
+// who signs in on the same computer never sees them.
+function useOwnStorage(userId){
+  for(const k of ['h','m','u','rc'])STORAGE_KEYS[k]='nesai_'+k+'_'+userId;
+  history=[];allMsgsHTML='';chatUsed=0;imagesUsed=0;docsUsed=0;
+}
+
+function loadLocal(userId){
+  useOwnStorage(userId);
   try{
     const h=localStorage.getItem(STORAGE_KEYS.h);if(h)history=JSON.parse(h);
     allMsgsHTML=localStorage.getItem(STORAGE_KEYS.m)||''

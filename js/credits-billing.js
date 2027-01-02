@@ -250,6 +250,7 @@ function trialCapsLine(){
   return `<div style="text-align:center;margin:-10px 0 16px;font-family:var(--mono);font-size:.68rem;color:var(--muted);">${t('ui.bill.trialCaps').replace('{m}',Number(p.trial_daily_ai_messages)).replace('{s}',Number(p.trial_daily_sara_minutes))}</div>`;
 }
 function showPricing(){
+  if(buyBlocked())return;
   const mc=document.getElementById('mainContent');
   mc.style.overflow='auto';
   mc.innerHTML=`
@@ -356,6 +357,7 @@ function packsFor(kind,qtyField){
 }
 function packsUnavailableHtml(){return `<p style="color:var(--muted);font-size:.85rem;">${t('ui.bill.packsUnavailable')}</p>`;}
 function openVoiceTopupModal(){
+  if(buyBlocked())return;
   const packs=packsFor('sara_minutes','min');
   const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
     <div><div style="font-weight:700;font-size:.85rem;">${pk.label}</div><div style="font-size:.75rem;color:var(--muted);">${pk.min} ${t('topup.minutes')} · ${t('topup.neverExpire')}</div><div style="font-size:.7rem;color:var(--muted);">OMR ${pk.p} + 5% VAT = OMR ${(pk.p*1.05).toFixed(3)}</div></div>
@@ -403,6 +405,7 @@ async function buyVoiceTopup(minutes,price,label){
 // Adam minute top-ups are purchasable; clients on Apex Advisory ask NES first, then buy (backend packs + credit path wired for minutes).
 const ADAM_TOPUP_LIVE=true;
 function openAdamTopupModal(){
+  if(buyBlocked())return;
   if(userClientId!==NES_OWN_CLIENT_ID)return; // Adam is for NES's own account only; the server refuses it for clients too
   const packs=packsFor('sara_minutes','min');
   const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
@@ -451,6 +454,7 @@ async function buyAdamTopup(minutes,price,label){
 // WhatsApp lead alert packs (1 Dec 2026): one-off, never expire, used after the monthly allowance.
 // Backend credits via credit_whatsapp_alert_pack (services/topupPacks.js type 'whatsapp_alerts').
 function openWaAlertTopupModal(){
+  if(buyBlocked())return;
   const packs=packsFor('whatsapp_alerts','n');
   const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
     <div><div style="font-weight:700;font-size:.85rem;">${pk.label}</div><div style="font-size:.75rem;color:var(--muted);">${pk.n} ${t('topup.waAlerts')} · ${t('topup.neverExpire')}</div><div style="font-size:.7rem;color:var(--muted);">OMR ${pk.p} + 5% VAT = OMR ${(pk.p*1.05).toFixed(3)}</div></div>
@@ -496,6 +500,7 @@ async function buyWaAlertTopup(alerts,price){
 }
 
 function openBriefcaseTopupModal(){
+  if(buyBlocked())return;
   const packs=packsFor('storage_gb','gb');
   const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
     <div><div style="font-weight:700;font-size:.85rem;">${pk.label}</div><div style="font-size:.75rem;color:var(--muted);">${pk.gb}GB ${t('topup.extraStorage')}</div><div style="font-size:.7rem;color:var(--muted);">OMR ${pk.p} + 5% VAT = OMR ${(pk.p*1.05).toFixed(3)}/mo</div></div>
@@ -541,6 +546,7 @@ async function buyBriefcaseTopup(gb,price,label){
 }
 
 function openCreditsModal(){
+  if(buyBlocked())return;
   const packs=packsFor('image_credits','n');
   const packsHtml=packs.map(pk=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border:1px solid var(--border);border-radius:10px;margin-bottom:8px;">
     <div><div style="font-weight:700;font-size:.85rem;">${pk.label}</div><div style="font-size:.75rem;color:var(--muted);">${pk.n} ${t('topup.credits')} · ${t('topup.neverExpire')}</div><div style="font-size:.7rem;color:var(--muted);">OMR ${pk.p} + 5% VAT = OMR ${(pk.p*1.05).toFixed(3)}</div></div>
