@@ -97,6 +97,7 @@
     "emailLabel": "البريد الإلكتروني"
   },
   "toast": {
+    "askManagerToBuy": "اطلب من مديرك الترقية أو إضافة الرصيد.",
     "fillBothFields": "يرجى تعبئة كلا الحقلين",
     "serviceAdded": "تمت إضافة الخدمة",
     "enterApiName": "أدخل اسم الـ API",

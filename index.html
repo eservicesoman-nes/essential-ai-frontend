@@ -156,6 +156,7 @@
     .logout-btn:hover{border-color:#f85149;color:#f85149;}
 
     /* ── AUTH ── */
+    .no-buy .buy{display:none!important}
     .link-login #authScreen{display:none!important}
     #authScreen{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;}
     .auth-box{width:min(400px,90vw);background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:40px;}
@@ -588,7 +589,7 @@
       </div>
     </div>
 
-    <button class="sb-upgrade" onclick="showPricing()">✦ <span data-i18n="button.upgradePlan">Upgrade Plan</span></button>
+    <button class="sb-upgrade buy" onclick="showPricing()">✦ <span data-i18n="button.upgradePlan">Upgrade Plan</span></button>
 
     <div class="sb-workspace" id="sbWorkspace">
       <div class="sb-ws-logo" id="sbWsLogo"></div>
@@ -630,11 +631,11 @@
     <div class="nav-section">
       <div class="nav-label" data-i18n="nav.usageBilling">Usage &amp; Billing</div>
       <div class="nav">
-        <div class="nav-item" data-view="image"><i class="ti ti-photo"></i><span data-i18n="nav.imageGen">Image Gen</span><span class="nav-badge nb-blue" style="cursor:pointer;" onclick="event.stopPropagation();showView('image');setTimeout(openCreditsModal,50);" data-i18n="nav.payg">PAYG</span></div>
-        <div class="nav-item" onclick="openVoiceTopupModal()"><i class="ti ti-phone-call"></i><span data-i18n="nav.saraTopup">Sara Top-up</span><span class="nav-badge nb-green" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
-        <div class="nav-item" id="adamTopupNav" style="display:none;" onclick="openAdamTopupModal()"><i class="ti ti-headset"></i><span data-i18n="nav.adamTopup">Adam Top-up</span><span class="nav-badge nb-green" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
-        <div class="nav-item" onclick="openWaAlertTopupModal()"><i class="ti ti-brand-whatsapp"></i><span data-i18n="nav.waAlertTopup">WhatsApp Alerts Top-up</span><span class="nav-badge nb-green" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
-        <div class="nav-item" onclick="openBriefcaseTopupModal()"><i class="ti ti-briefcase"></i><span data-i18n="nav.briefcaseTopup">Briefcase Top-up</span><span class="nav-badge nb-blue" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
+        <div class="nav-item" data-view="image"><i class="ti ti-photo"></i><span data-i18n="nav.imageGen">Image Gen</span><span class="nav-badge nb-blue buy" style="cursor:pointer;" onclick="event.stopPropagation();showView('image');setTimeout(openCreditsModal,50);" data-i18n="nav.payg">PAYG</span></div>
+        <div class="nav-item buy" onclick="openVoiceTopupModal()"><i class="ti ti-phone-call"></i><span data-i18n="nav.saraTopup">Sara Top-up</span><span class="nav-badge nb-green" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
+        <div class="nav-item buy" id="adamTopupNav" style="display:none;" onclick="openAdamTopupModal()"><i class="ti ti-headset"></i><span data-i18n="nav.adamTopup">Adam Top-up</span><span class="nav-badge nb-green" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
+        <div class="nav-item buy" onclick="openWaAlertTopupModal()"><i class="ti ti-brand-whatsapp"></i><span data-i18n="nav.waAlertTopup">WhatsApp Alerts Top-up</span><span class="nav-badge nb-green" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
+        <div class="nav-item buy" onclick="openBriefcaseTopupModal()"><i class="ti ti-briefcase"></i><span data-i18n="nav.briefcaseTopup">Briefcase Top-up</span><span class="nav-badge nb-blue" style="cursor:pointer;" data-i18n="nav.payg">PAYG</span></div>
       </div>
     </div>
     <div class="sb-divider"></div>
@@ -708,7 +709,7 @@
 </div>
 
 <script src="/supabase.min.js"></script>
-<script src="js/core.js?v=20270102a"></script>
+<script src="js/core.js?v=20270102b"></script>
 <script src="js/dashboard.js?v=20270101c"></script>
 <script src="js/leads.js?v=20270101d"></script>
 <script src="js/crm.js?v=20270101g"></script>
@@ -716,7 +717,7 @@
 <script src="js/whatsapp.js?v=20261208b"></script>
 <script src="js/clients.js?v=20270101f"></script>
 <script src="js/custom-plan.js?v=20270101f"></script>
-<script src="js/credits-billing.js?v=20270101f"></script>
+<script src="js/credits-billing.js?v=20270102b"></script>
 <script src="js/team.js?v=20270102a"></script>
 <script src="js/chat.js?v=20261208b"></script>
 <script src="js/analytics.js?v=20261208b"></script>
@@ -724,7 +725,7 @@
 <script src="js/admin-status.js?v=20261208b"></script>
 <script src="js/my-credentials.js?v=20261208b"></script>
 <script src="js/assessment.js?v=20270101f"></script>
-<script src="js/chat-utils.js?v=20261208b"></script>
+<script src="js/chat-utils.js?v=20270102b"></script>
 <script src="js/email-inbox.js?v=20261208b"></script>
 <script src="js/deen.js?v=20261208b"></script>
 <script src="js/navigate.js?v=20261212c"></script>
